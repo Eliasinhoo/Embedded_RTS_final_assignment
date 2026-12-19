@@ -1,0 +1,4 @@
+# Everything LaTeX builds from main.tex, but not main.tex itself
+/main.*
+!/main.tex
+*.aux
