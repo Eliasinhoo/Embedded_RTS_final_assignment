@@ -25,4 +25,22 @@ Following figure \ref{fig:use-cases} we can setup the following functional requi
 
 \subsection{Non-functional requirements}
 
-The focus of the non-functional requirements are a lot more about making the experience for the user as good as possible. 
+The focus of the non-functional requirements are about making the experience for the user as good as possible. For the user a large delay from input to output would cause annoyance. Since the user is playing live and expects to hear the sound from the guitar as soon as possible. Therefore, we require a latency of less than \SI{10}{\milli\second} from input to output.
+
+To keep the tone of the guitar, the sample rate must be high enough. We require at least \SI{20}{\kilo\hertz}, which makes it possible to reproduce frequencies up to \SI{10}{\kilo\hertz}. No samples may be lost, so all processing of a sample must be
+finished before the next one arrives. With a sample rate of $f_s$, this gives a deadline of $1/f_s$ per sample, also in the worst case.
+
+\begin{table}[H]
+  \centering
+  \caption{Non-functional requirements.}
+  \label{tab:requirements}
+  \begin{tabular}{llp{9cm}}
+    \toprule
+    ID & Requirement & Target \\
+    \midrule
+    N1 & Sample rate & At least \SI{20}{\kilo\hertz} \\
+    N2 & Throughput  & No lost samples: worst-case processing time below $1/f_s$ \\
+    N3 & Latency     & Below \SI{10}{\milli\second} from input to output \\
+    \bottomrule
+  \end{tabular}
+\end{table}
