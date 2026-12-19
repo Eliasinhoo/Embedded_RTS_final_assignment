@@ -1,13 +1,13 @@
 # Fdb version 4
-["biber main"] 1797674940.59089 "main.bcf" "main.bbl" "main" 1797675091.58343 0
-  "main.bcf" 1797675091 107934 47ef17d86798e6a7e5c5f2ffa32f7817 "pdflatex"
+["biber main"] 1797674940.59089 "main.bcf" "main.bbl" "main" 1797681541.75481 0
+  "main.bcf" 1797681541 107934 47ef17d86798e6a7e5c5f2ffa32f7817 "pdflatex"
   "references.bib" 1797674138 388 2035f0367f6933fe70d565391bd733ed ""
   (generated)
   "main.bbl"
   "main.blg"
   (rewritten before read)
-["pdflatex"] 1797675089.38283 "c:/Uni/Embedded_real_time_systems/Embedded_RTS_final_assignment/report/main.tex" "main.pdf" "main" 1797675091.58435 0
-  "c:/Uni/Embedded_real_time_systems/Embedded_RTS_final_assignment/report/main.tex" 1797675088 998 ec26ad28c5d83ebffc8e37881bc0341d ""
+["pdflatex"] 1797681539.51238 "c:/Uni/Embedded_real_time_systems/Embedded_RTS_final_assignment/report/main.tex" "main.pdf" "main" 1797681541.75563 0
+  "c:/Uni/Embedded_real_time_systems/Embedded_RTS_final_assignment/report/main.tex" 1797681538 1078 fd65a1b7914f3d041f465f42bddc48af ""
   "c:/texlive/2026/texmf-dist/fonts/enc/dvips/lm/lm-ec.enc" 1796630580 2375 baa924870cfb487815765f9094cf3728 ""
   "c:/texlive/2026/texmf-dist/fonts/enc/dvips/lm/lm-rm.enc" 1796630580 2327 9d6df24f9c4f7368395224341a95523a ""
   "c:/texlive/2026/texmf-dist/fonts/map/fontname/texfonts.map" 1796630066 3524 cb3e574dea2d1052e39280babc910dc8 ""
@@ -212,20 +212,22 @@
   "c:/texlive/2026/texmf-var/fonts/map/pdftex/updmap/pdftex.map" 1796636533 5693910 d041fe10a9fa6c04649052467c777da0 ""
   "c:/texlive/2026/texmf-var/web2c/pdftex/pdflatex.fmt" 1796636600 3673875 60f264cc5fc294e64def420148d88666 ""
   "c:/texlive/2026/texmf.cnf" 1796632319 713 e69b156964470283e0530f5060668171 ""
-  "main.aux" 1797675091 9998 fb20a8815f72f8693fcade9b84258d78 "pdflatex"
+  "main.aux" 1797681541 10107 8aa741dd096ddabd188891bbee834489 "pdflatex"
   "main.bbl" 1797674942 2105 54c8fe8e7524617aef1bf91c9622faaa "biber main"
-  "main.out" 1797675091 3085 7fa4c7f3f344f03339d9e1a93c37a62e "pdflatex"
-  "main.run.xml" 1797675091 2402 77114d8287358f8497ecfe341eea2b45 "pdflatex"
-  "main.tex" 1797675088 998 ec26ad28c5d83ebffc8e37881bc0341d ""
-  "main.toc" 1797675091 1658 6b4bc5fe23a292c2909bed75dd5b633f "pdflatex"
+  "main.out" 1797681541 3189 160da8beeb4eb44e7f1e85661ebe382e "pdflatex"
+  "main.run.xml" 1797681541 2402 77114d8287358f8497ecfe341eea2b45 "pdflatex"
+  "main.tex" 1797681538 1078 fd65a1b7914f3d041f465f42bddc48af ""
+  "main.toc" 1797681541 1726 e096b59588358e728b802005648a803e "pdflatex"
   "preamble.tex" 1797674153 2056 61f4a92c737bf4eeb9c300c3f81ca0cd ""
   "sections/00_titlepage.tex" 1797675049 389 7e7b50784773a58fad089acb2884245e ""
-  "sections/01_methodology.tex" 1797674720 605 d6b6e19472d0268c5c516aa299da6105 ""
-  "sections/02_requirements.tex" 1797674720 605 bdaa1cc1b5cd7d63b7c31253f2100b10 ""
-  "sections/03_system_model.tex" 1797674720 1448 6b5a09cd2ce6a07415b9a6d8d2e83d3d ""
-  "sections/04_software.tex" 1797674720 687 1843bc16d398bb45f7f7483b78cb0b6f ""
-  "sections/05_hls.tex" 1797674720 916 ca9a6d25fd20438337d183540d09caa4 ""
-  "sections/06_implementation.tex" 1797674720 895 0804e6afaad5221c307383687981d009 ""
+  "sections/01_introduction.tex" 1797680994 700 c436a2e18dfbd1045c1e25e048c763e8 ""
+  "sections/02_methodology.tex" 1797674720 605 d6b6e19472d0268c5c516aa299da6105 ""
+  "sections/03_product_specification" 1797681485 0 d41d8cd98f00b204e9800998ecf8427e ""
+  "sections/04_requirements.tex" 1797674720 605 bdaa1cc1b5cd7d63b7c31253f2100b10 ""
+  "sections/05_system_model.tex" 1797674720 1448 6b5a09cd2ce6a07415b9a6d8d2e83d3d ""
+  "sections/06_software.tex" 1797674720 687 1843bc16d398bb45f7f7483b78cb0b6f ""
+  "sections/07_hls.tex" 1797674720 916 ca9a6d25fd20438337d183540d09caa4 ""
+  "sections/08_implementation.tex" 1797674720 895 0804e6afaad5221c307383687981d009 ""
   (generated)
   "main.aux"
   "main.bcf"
