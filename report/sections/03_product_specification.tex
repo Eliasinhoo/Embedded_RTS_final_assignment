@@ -1,18 +1,19 @@
 \section{Product specification}
 \label{sec:Product-specification}
-As mentioned in the introduction \ref{sec:implementation} what we want is a system where we have multible guitar pedal effect avalable on the zypo z7 board. When choosing what effects you want there is a lot of different options avalable. For this project since we are both very new to designing guitar pedals we decided to go with some that are very easy to implement and some that are basic in the understanding that they are used a lot in the guitaring world. 
+As mentioned in the introduction \ref{sec:Introduction} what we want is a system where we have multible guitar pedal effect avalable on the Zybo z7 board. When choosing what effects you want there is a lot of different options avalable. For this project since we are both very new to designing guitar pedals we decided to go with some that are very easy to implement and some that are basic in the understanding that they are used a lot in the guitaring world. 
 
 We ended on choosing the 3 following effects:
 
 \begin{itemize}
-    \item \textbf{Distortion} \\
-    Distortion is one of the most common guitar pedals out there and 
+    \item \textbf{Distortion}\\
+    Distortion is one of the most common guitar pedals out there and gives the guitar the rough, aggressive sound known from rock and metal. It works by amplifying the signal and then limiting it at a fixed threshold, which is called clipping. Clipping changes the shape of the waveform and adds new harmonics, which we hear as a fuller and grittier tone.   
 
-    \item  \textbf{Capinet simulator} \\
-    A cabinet simulator also called capsim is a way to make your electronical system that you run though the zypo z7 sound like it is being played from a real amblifier with an actual physical cabinet. This makes for more accurate sound and a better listening experience.
+    \item \textbf{Cabinet simulator}\\
+    A cabinet simulator, also called a cabsim, makes the guitar sound as if it is played through a real amplifier with a physical speaker cabinet. It does this with an impulse response, which is a short recording of how a real cabinet responds to sound. The input signal is filtered with this recording, so it gets the same tone as the cabinet. A guitar cabinet removes much of the harsh high-frequency content, so the effect is especially useful together with distortion. We chose it because it makes the guitar sound more natural through headphones or normal speakers, and because the filter needs 1024 multiplications per sample, which makes it a good candidate for hardware.
 
-    \item \textbf{Delay pedal} \\
-    A delay pedal is a algoritm that buffers the input signal and playes that same signal again after a certain period. This can make the guitar sound ekkoey and is very easy to hear the effect of.
+    \item \textbf{Delay pedal}\\
+    A delay pedal is an algorithm that stores the input signal in a buffer and plays it again after a certain period, mixed with the original signal. Part of the delayed signal is also sent back into the buffer, so the echo repeats and gets quieter each time. We chose this effect because it is widely used, and because the echo is easy to hear, which makes it simple to check that it works.
 
 \end{itemize}
 
+With these three effects chosen, we can now specify what each of them should do and what we expect from the finished product. This is done in the requirement specification in \cref{sec:requirements}.
