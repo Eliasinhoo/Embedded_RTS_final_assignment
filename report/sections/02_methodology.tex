@@ -1,19 +1,55 @@
 \section{Methodology}
 \label{sec:methodology}
 
-\todo[inline]{Describe the methodology and cite the papers that inspired it, for example ``A HW/SW Co-design Methodology based on UML''. Name the UML tool and the SysML/UML profiles you use.}
+The guitar pedal contains both hardware and software, so we need a method that covers both and helps us decide what goes where. We base our method on the HW/SW codesign methodology by Bjerge~\cite{bjerge2008codesign}. It has three phases: an analysis phase that describes \emph{what} to make, a design phase that describes \emph{how} to make it, and a phase where the system is implemented and validated. The work starts from the use cases and is repeated in iterations, where each iteration adds a part of the system.
+
+\subsection{Design phases}
+\label{sec:phases}
+
+We keep the same order but split the work into five smaller phases that fit our project. \Cref{tab:phases} shows the phases, the diagrams we make in each of them, and where they are found in this report.
 
 \begin{table}[H]
   \centering
   \caption{Design phases and the diagrams made in each.}
   \label{tab:phases}
-  \begin{tabular}{lll}
+  \renewcommand{\arraystretch}{1.5}
+  \begin{tabular}{>{\raggedright\arraybackslash}p{3.2cm}>{\raggedright\arraybackslash}p{4.3cm}>{\raggedright\arraybackslash}p{3.8cm}l}
     \toprule
-    Phase & Purpose & SysML/UML diagrams \\
+    Phase & Question it answers & Diagrams & Found in \\
     \midrule
-    Phase 1 & [Purpose] & [Diagrams] \\
-    Phase 2 & [Purpose] & [Diagrams] \\
-    Phase 3 & [Purpose] & [Diagrams] \\
+    1. Requirements & What should the pedal do for the user, and how fast? & Use case diagram & \cref{sec:requirements} \\
+    2. System model & Which parts does the system have, and how do they behave? & Block definition, internal block, activity and state machine diagram & \cref{sec:system-model} \\
+    3. Architecture & Which parts are hardware and which are software? & Block diagram with the hardware/software mapping & \cref{sec:alternatives} \\
+    4. Detailed design & How is each hardware core and each software class made? & Class diagram & \cref{sec:software,sec:hls} \\
+    5.~Implementation and test & Does it work on the board, and are the requirements met? & Vivado block design (not UML) & \cref{sec:implementation} \\
     \bottomrule
   \end{tabular}
 \end{table}
+
+\paragraph{1. Requirements.}
+We describe how the user interacts with the pedal in a use case diagram, and write functional and non-functional requirements from it. The timing requirements are important already here, because they decide how much time each effect is allowed to take.
+
+\paragraph{2. System model.}
+We describe the structure and the behavior of the system without deciding what is hardware and what is software. This makes it possible to compare different solutions later using the same model.
+
+\paragraph{3. Architecture.}
+We suggest different ways to split the system between hardware and software, compare them and choose one. As a starting point we use the rule from~\cite{bjerge2008codesign} that simple calculations on a lot of data fit well in hardware, while complicated decisions and calculations done in sequence fit better in software. We also look at how much memory each effect needs.
+
+\paragraph{4. Detailed design.}
+The software is designed with classes, threads and design patterns. The hardware cores are written in C and tested in Vivado HLS before they are used on the board, so mistakes are found early, where they are easier to fix.
+
+\paragraph{5. Implementation and test.}
+The cores and the software are put together on the Zybo Z7 board. We measure the processing time and compare the results with the requirements from phase 1.
+
+\medskip
+In practice the phases overlap. We built the pedal in iterations with one effect at a time: first the distortion, then the cabinet simulator and finally the delay. This way we always had a working pedal, and what we learned from one effect could be used in the next. It also means that some of the diagrams were finished after the code they describe.
+
+\subsection{Changes to the original method}
+\label{sec:method-changes}
+
+We have made three changes to the method in~\cite{bjerge2008codesign}:
+\begin{itemize}
+  \item \textbf{SysML for the system model.} The original method uses UML class diagrams for the whole system. We use SysML block diagrams instead, because a block can be any part of a system, both hardware and software.
+  \item \textbf{A separate architecture phase.} The original method chooses the split between hardware and software as a part of the design phase. We make it a phase of its own, because comparing alternative architectures is an important part of this project.
+  \item \textbf{Fewer diagrams.} The original method describes the design in four different views. Our system is small and we are only two people, so we only make the diagrams that help explain the system.
+\end{itemize}
