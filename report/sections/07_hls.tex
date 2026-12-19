@@ -1,25 +1,189 @@
 \section{HLS Modeling and Evaluation}
 \label{sec:hls}
 
+In this task we take the architecture selected in \cref{sec:system-model} (\cref{fig:signal-chain}) and model the part of it where hardware and software meet: the distortion and cab sim cores and the software that drives them one sample at a time. We model and verify both cores in Vivado HLS 2017.2~\cite{ug902} for the xc7z010 at a \SI{20}{\nano\second} clock (\SI{50}{\mega\hertz}), the clock of the PL on the board.
+
 \subsection{Model}
-\todo[inline]{Which part of the system did you model, covering both hardware and software? Argue for the modeling language (C/C++ or SystemC) and the abstraction level~\cite{ug902}.}
+\label{sec:hls-model}
 
-\subsection{Simulation and validation}
-\todo[inline]{What the testbenches check, and the results of C simulation and C/RTL co-simulation.}
+Each core is modeled as one C function, the HLS top function, that processes one sample per call. The model covers both sides of the HW/SW interface:
+\begin{itemize}
+  \item \textbf{Hardware:} the body of the function, which HLS synthesizes to RTL.
+  \item \textbf{HW/SW interface:} the function arguments. All of them are in one \texttt{s\_axilite} bundle, together with the block-level control (\texttt{port=return}), so each argument becomes a register that the CPU reads or writes over AXI4-Lite, and the call itself becomes \texttt{ap\_start}/\texttt{ap\_done}. The function signature is therefore the register map that the driver classes in \cref{sec:software} use.
+  \item \textbf{Software:} the testbench. It calls the function one sample at a time with the same arguments as the driver, in the same order as \texttt{AudioThread}.
+\end{itemize}
 
-\subsection{Performance evaluation}
-\todo[inline]{Numbers from the HLS reports. Does the design meet the requirements in \cref{tab:requirements}?}
+\begin{lstlisting}[caption={Top functions and interface of the two cores.},label={lst:hlstop}]
+void distortion(sample_t sampleIn, gain_t gain, thresh_t threshold,
+                unsigned char mode, sample_t *sampleOut);
+void cabsim(sample_t sampleIn, sample_t *sampleOut);
+
+#pragma HLS INTERFACE s_axilite port=sampleIn  bundle=dist_io
+//   ... the same for every argument ...
+#pragma HLS INTERFACE s_axilite port=return    bundle=dist_io
+\end{lstlisting}
+
+\paragraph{Modeling language.}
+We chose C over SystemC for three reasons:
+\begin{itemize}
+  \item Both effects are pure sample-by-sample algorithms with no concurrency inside the core, so the threads, channels and clocks of SystemC are not needed to describe them.
+  \item The interface is a simple register handshake, which HLS generates from the \texttt{INTERFACE} pragmas. In SystemC we would have to model it by hand.
+  \item The same C code runs in the testbench on the PC and as the reference for the hardware, and it uses the same 16-bit fixed-point types as the software. HLS supports C and SystemC equally well~\cite{ug902}.
+\end{itemize}
+
+\paragraph{Abstraction level.}
+The model is untimed and at the algorithmic level: one call is one sample, and it contains no clock or cycle information. HLS adds the timing during synthesis, and C/RTL co-simulation checks the generated RTL cycle by cycle against the same testbench. This level fits our requirements, which are expressed per sample: one result within the \SI{40.96}{\micro\second} sample period, which is 2048 cycles at \SI{50}{\mega\hertz}. A transaction-level model of the codec and the AXI bus would add detail that HLS cannot use, so we measure the bus overhead on the board instead (\cref{sec:implementation}).
+
+\subsection{Distortion}
+The distortion first boosts the input $s$ with a gain $G$ and saturates the result to 16 bits, $x = \mathrm{sat}_{16}(G \cdot s)$. $G$ is in Q8.8, so $256 = \times 1$. It then clips $x$ at a threshold $T$ in one of two modes:
+\begin{align}
+  \text{Hard:}\quad y &= \min(\max(x, -T), T) \\
+  \text{Soft:}\quad y &= \tfrac{3}{2}x - \frac{x^3}{2T^2} \quad \text{for } |x| < T,\ \text{otherwise } y = \pm T
+\end{align}
+Soft clipping follows a cubic curve that reaches $\pm T$ smoothly. It sounds like an overdrive, and hard clipping sounds like a fuzz. BTN1 on the board steps through four drive presets: Light ($\times 1$, $T = 15\,000$), Medium ($\times 4$, $T = 8000$), Heavy ($\times 16$, $T = 6000$) and Fuzz ($\times 64$, $T = 4000$).
+
+\begin{lstlisting}[caption={Gain and clipping in the distortion core.},label={lst:distortion}]
+// 1. Pre-gain: x * gain (Q8.8), then keep it inside 16 bits
+int x = clamp(((int)sampleIn * (int)gain) >> 8, SAMPLE_MIN, SAMPLE_MAX);
+int T = threshold < 1 ? 1 : (int)threshold;   // avoids divide by zero
+
+int y;
+if (mode == MODE_HARD) {
+    y = clamp(x, -T, T);
+} else {
+    if (x >= T)       y = T;
+    else if (x <= -T) y = -T;
+    else {
+        long long cube = (long long)x * x * x;
+        long long den  = 2LL * T * T;
+        y = (3 * x) / 2 - (int)(cube / den);
+    }
+}
+*sampleOut = (sample_t)y;
+\end{lstlisting}
+
+\subsection{Cabinet simulator}
+The cab sim convolves the signal with the impulse response (IR) of a real guitar speaker cabinet. The IR was resampled from \SI{44.1}{\kilo\hertz} to $f_s$ and cut to 1024 taps (\SI{41.9}{\milli\second}). Its coefficients $h[k]$ are stored in Q15:
+\begin{equation}
+  y[n] = \sum_{k=0}^{1023} h[k]\, x[n-k]
+\end{equation}
+
+\begin{lstlisting}[caption={Multiply-accumulate loop of the cab sim core.},label={lst:cabsim}]
+static acc_t shift_mac(const sample_t src[CAB_TAPS], sample_t dst[CAB_TAPS], sample_t in)
+{
+#pragma HLS INLINE
+    acc_t acc = 0;
+TAPS:
+    for (int i = CAB_TAPS - 1; i >= 0; i--) {
+HLS_PRAGMA(HLS UNROLL factor=CAB_UNROLL)
+#pragma HLS PIPELINE II=1
+        sample_t x = (i == 0) ? in : src[i - 1];
+        dst[i] = x;
+        acc += (acc_t)x * cab_coeffs[i];
+    }
+    return acc;
+}
+\end{lstlisting}
+
+The delay line of the last 1024 inputs is kept in static arrays, so the core remembers the history between calls. The loop is unrolled by 8 and pipelined. The arrays are partitioned cyclically into 8 banks, so 8 taps can be read in the same clock cycle, because a single BRAM only has two ports. A ping-pong delay line removes the read/write conflict on the same memory: each call reads the history from one buffer and writes the shifted history into the other, and the two buffers swap roles every sample. This lets HLS reach II = 1 and halves the latency (\cref{tab:cabopt}). The sum is rounded from Q15 and saturated to 16 bits, because the IR can boost a worst-case input by up to $2.58\times$.
 
 \begin{table}[H]
   \centering
-  \caption{Latency and resource usage reported by the HLS tool.}
-  \label{tab:resources}
-  \begin{tabular}{lrrrrr}
+  \caption{Optimization steps of the cab sim core (unroll $\times$8).}
+  \label{tab:cabopt}
+  \begin{tabular}{lcccc}
     \toprule
-    Core & Latency [cycles] & BRAM & DSP & FF & LUT \\
+    Version & II & Latency & DSP & BRAM\_18K \\
     \midrule
-    Distortion        & -- & -- & -- & -- & -- \\
-    Cabinet simulator & -- & -- & -- & -- & -- \\
+    Delay line shifted in place  & 2 & 260 cycles (\SI{5.2}{\micro\second})  & 8  & 16 \\
+    Ping-pong delay line (final) & 1 & 132 cycles (\SI{2.64}{\micro\second}) & 16 & 24 \\
     \bottomrule
   \end{tabular}
 \end{table}
+
+\todo[inline]{Optional: add rows for unroll $\times$1, $\times$4 and $\times$16 (change \texttt{CAB\_UNROLL} in \texttt{cabsim.h} and re-synthesize).}
+
+\subsection{Simulation and validation}
+Each testbench compares the core with a reference model and returns 0 only if every test passes. This return value is what HLS uses to pass or fail C/RTL co-simulation.
+
+\paragraph{Distortion testbench.}
+The reference is a floating-point model of the same algorithm. A \SI{440}{\hertz} sine with amplitude 20\,000 is sent through six settings, from clean to heavy soft clipping. Every output must be within 4 LSB of the reference and never exceed $\pm T$. An edge-case test runs all combinations of extreme inputs ($\pm$full scale, 0, $\pm 1$), gains ($0$, $\times 1$, maximum) and thresholds (including 0, which must not divide by zero) in both modes. The waveforms are written to \texttt{distortion\_out.csv} and plotted in \cref{fig:distclip}.
+
+\paragraph{Cab sim testbench.}
+The reference is a plain convolution, and every output must match it bit for bit. The testbench runs four tests:
+\begin{enumerate}
+  \item \textbf{Impulse:} the output must reproduce the coefficients $h[k]$.
+  \item \textbf{Sine sweep} (\SI{100}{\hertz} to \SI{10}{\kilo\hertz}): the measured gain must match $|H(f)|$ of the IR within \SI{0.5}{\deci\bel}.
+  \item \textbf{Saturation:} the worst-case input must clip to $\pm$full scale.
+  \item \textbf{Clipped sine:} a hard-clipped \SI{220}{\hertz} sine, like the output of the distortion, is written to \texttt{cabsim\_out.csv}.
+\end{enumerate}
+
+Both cores pass C simulation and C/RTL co-simulation in Verilog (\cref{tab:cosim}). The co-simulation reports more cycles than the synthesis estimate in \cref{tab:resources}.
+\todo[inline]{Explain the difference between the co-simulation and synthesis latency (check how HLS counts the AXI4-Lite transfers in co-simulation), and add screenshots or the C simulation console output.}
+
+\begin{table}[H]
+  \centering
+  \caption{C/RTL co-simulation results (Verilog, xsim).}
+  \label{tab:cosim}
+  \begin{tabular}{lcccc}
+    \toprule
+    Core & Status & Latency min & Latency avg & Latency max \\
+    \midrule
+    Distortion & Pass & 61  & 74  & 130 \\
+    Cab sim    & Pass & 172 & 174 & 175 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{figure}[H]
+  \centering
+  \figplaceholder{Hard vs.\ soft clipping of a sine wave (plot of \texttt{distortion\_out.csv})}
+  \caption{Output of the distortion testbench.}
+  \label{fig:distclip}
+\end{figure}
+
+\subsection{Performance evaluation}
+\Cref{tab:resources} shows the synthesis results. Both cores meet the \SI{20}{\nano\second} clock, with an estimated \SI{17.0}{\nano\second} for the cab sim and \SI{15.9}{\nano\second} for the distortion.
+
+\begin{table}[H]
+  \centering
+  \caption{HLS synthesis results at a \SI{20}{\nano\second} clock (\SI{50}{\mega\hertz}). Percentages are of the xc7z010.}
+  \label{tab:resources}
+  \begin{tabular}{lll}
+    \toprule
+    Metric & Distortion & Cab sim \\
+    \midrule
+    Latency   & 2--51 cycles (\SIrange{0.04}{1.02}{\micro\second}) & 132 cycles (\SI{2.64}{\micro\second}) \\
+    Interval  & 3--52 cycles & 133 cycles \\
+    DSP       & 8 (10\,\%)    & 16 (20\,\%) \\
+    BRAM\_18K & 0             & 24 (20\,\%) \\
+    FF        & 1265 (3\,\%)  & 1836 (5\,\%) \\
+    LUT       & 1208 (6\,\%)  & 1281 (7\,\%) \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+The latency of the distortion depends on the mode. Hard clipping only needs compare operations and takes 2 cycles. Soft clipping needs a 64-bit division, which takes most of the 51 cycles. The cab sim always takes 132 cycles: 128 pipelined iterations of 8 taps, plus the pipeline fill. Its time does not depend on the input, which makes it easy to guarantee.
+
+\paragraph{Assessment against the requirements.}
+\begin{itemize}
+  \item \textbf{Latency per sample:} the worst case for both cores is $51 + 132 = 183$ cycles (\SI{3.7}{\micro\second}), or 175 cycles for the cab sim in co-simulation. That is less than 10\,\% of the 2048 cycles in one sample period. The rest of the budget is left for the AXI4-Lite transfers, the delay in software and the operating system, which we measure on the board in \cref{sec:implementation}.
+  \item \textbf{Throughput:} with an interval of 133 cycles, the cab sim could process $\SI{50}{\mega\hertz}/133 \approx 376\,000$ samples per second, about 15 times the required \SI{24.4}{\kilo\hertz}.
+  \item \textbf{Resources:} the two cores together use 30\,\% of the DSPs, 20\,\% of the BRAM and less than 15\,\% of the LUTs, so they fit on the xc7z010 next to the base project's FIR and equalizer cores.
+\end{itemize}
+
+The HLS model shows that the selected architecture can meet the requirements in \cref{tab:requirements}.
+
+\begin{figure}[H]
+  \centering
+  \figplaceholder{HLS synthesis summary, distortion}
+  \caption{Synthesis report of the distortion core.}
+  \label{fig:hlsdist}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \figplaceholder{HLS synthesis summary, cab sim}
+  \caption{Synthesis report of the cab sim core.}
+  \label{fig:hlscab}
+\end{figure}

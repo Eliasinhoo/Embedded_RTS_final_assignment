@@ -1,22 +1,126 @@
 \section{Software Design}
 \label{sec:software}
 
+In this task we design the software, apply design patterns that suit the project and motivate them. The software runs on the ARM Cortex-A9 under FreeRTOS~\cite{barry2016freertos} and uses the abstract OS package for the ZYBO board. It is built on the \texttt{audioEqSolutionZ7} base project, so we state for each part whether it comes from the base project or is our own.
+
 \subsection{Software architecture}
-\todo[inline]{Class diagram, threads and priorities, and how the abstract OS package is used on top of FreeRTOS~\cite{barry2016freertos}. Discuss the Two-Part Architecture Model if it is relevant.}
+\label{sec:sw-architecture}
+
+The software is organised in three layers (\cref{fig:classdiagram}):
+\begin{itemize}
+  \item \textbf{Application:} the two threads \texttt{AudioThread} and \texttt{UserControlThread}, the shared settings in \texttt{UserParameters}, and the software effect \texttt{Delay}.
+  \item \textbf{OS (AbstractOS):} C++ classes that wrap FreeRTOS. We use \texttt{Thread} for both threads and \texttt{Mutex} with \texttt{MutexGuard} to protect \texttt{UserParameters}.
+  \item \textbf{HAL:} one driver class for each piece of hardware: \texttt{AudioDriver} for the codec, \texttt{DistortionHLS} and \texttt{CabsimHLS} for our HLS cores, and \texttt{Switch}, \texttt{Buttons} and \texttt{Leds} for the board controls.
+\end{itemize}
+
+The layers and the OS package come from the base project. We added \texttt{Delay}, \texttt{DistortionHLS} and \texttt{CabsimHLS}, extended \texttt{AudioThread} with the effect chain, and extended \texttt{UserControlThread} and \texttt{UserParameters} with the controls for the new effects.
+
+\begin{figure}[H]
+  \centering
+  \figplaceholder{Class diagram}
+  \caption{Class diagram of the software. The OS package is left out; both threads inherit from its \texttt{Thread} class.}
+  \label{fig:classdiagram}
+\end{figure}
+
+\paragraph{Two-Part Architecture Model.}
+We use the Two-Part Architecture Model to separate the application part from the platform part. The application classes (threads, \texttt{UserParameters} and \texttt{Delay}) contain the guitar-pedal logic and only call the interfaces of the layers below. The platform part (AbstractOS and the HAL) contains everything that depends on FreeRTOS, the Xilinx drivers and the register addresses of the block design. When an effect moves between hardware and software, only the platform part changes. The application still calls one function per sample. This is what lets us try the alternative architectures in \cref{sec:system-model} without rewriting the threads.
+\todo[inline]{Check this description of the Two-Part Architecture Model against the course material and add a reference.}
+
+\subsection{Threads and scheduling}
+The software has two threads, both derived from the \texttt{Thread} class of the OS package. A thread overrides \texttt{run()}, and the \texttt{Thread} constructor creates the FreeRTOS task that calls it.
+
+\begin{itemize}
+  \item \textbf{AudioThread} (\texttt{PRIORITY\_LOW}) runs the audio path. It polls the codec's data-ready flag, reads the sample, runs the enabled effects and writes the result back (\cref{lst:effectchain}). While it waits for a sample it calls \texttt{yield()}.
+  \item \textbf{UserControlThread} (\texttt{PRIORITY\_NORMAL}) reads the switches and buttons, updates \texttt{UserParameters} and the LEDs, and then calls \texttt{Sleep(100)}. It reacts to a button on the press (rising edge), not while the button is held.
+\end{itemize}
+
+FreeRTOS schedules the threads with fixed priorities and preemption, with a tick of \SI{10}{\milli\second}. The control thread has the higher priority so that it always gets the CPU when it wakes up, but it sleeps for \SI{100}{\milli\second} between polls and runs for only a few microseconds. The audio thread therefore gets almost all of the CPU time. Each time the control thread or the tick interrupt runs, the audio thread is delayed by a few microseconds. These delays are the maximum values in \cref{tab:timing}.
+
+The audio thread polls instead of blocking, because the sample period is \SI{40.96}{\micro\second}, far below the \SI{10}{\milli\second} tick, so \texttt{Sleep()} cannot wait for one sample. The I2S controller has a single data-ready flag and no FIFO. A sample that is not read within one sample period is lost, so the effect chain must finish within the period (\cref{tab:requirements}).
+
+\paragraph{Shared data.}
+\texttt{UserControlThread} writes the settings and \texttt{AudioThread} reads them. Every get and set method of \texttt{UserParameters} takes the mutex through a \texttt{MutexGuard}, which locks in its constructor and unlocks in its destructor. The audio thread reads the distortion settings once per sample, and \texttt{DistortionHLS::setParameters()} writes them to the core only when a value has changed. This saves three AXI writes per sample.
+
+\subsection{Effect chain}
+The guitar is mono and arrives on the right input channel. The audio thread processes that channel and sends the result to both outputs. Distortion and cab sim run in the HLS cores, and the delay runs on the CPU (\cref{fig:signal-chain}). Each effect can be turned on or off separately.
+
+\begin{lstlisting}[caption={Effect chain for one sample in \texttt{AudioThread::effectChain} (timing code left out).},label={lst:effectchain}]
+while (!pAudio->isNewSampleReady()) yield();
+pAudio->inSamples(sampleLeft, sampleRight);
+unsigned long sample = sampleRight;   // guitar is on the right channel
+
+if (distOn) {
+    pDistortion->processSample(sample);   // write sample, start core
+    sample = pDistortion->getProcessed(); // wait for done, read result
+}
+if (cabOn) {
+    pCabsim->processSample(sample);
+    sample = pCabsim->getProcessed();
+}
+if (delayOn) {
+    // 24-bit codec sample -> 16-bit, and back again after
+    short y = pDelay->process((short)(sample >> 8));
+    sample = ((unsigned long)(unsigned short)y) << 8;
+}
+
+pAudio->outSamples(sample, sample);
+\end{lstlisting}
+
+The codec delivers 24-bit samples, and all effects work on 16-bit samples, so the 8 least significant bits are dropped before the first effect and added back after the last one. The driver classes for the HLS cores hide the AXI4-Lite registers: \texttt{processSample()} writes the sample and starts the core, and \texttt{getProcessed()} polls until the core is done and reads the result (\cref{lst:cabdriver}).
+
+\todo[inline]{Optional: a sequence diagram of one sample through \texttt{AudioThread}, \texttt{AudioDriver}, \texttt{DistortionHLS}, \texttt{CabsimHLS} and \texttt{Delay}.}
+
+\subsection{Delay effect}
+The delay is the software part of the effect chain. It adds an echo that repeats and fades out. It is a feedback comb filter:
+\begin{align}
+  v[n] &= x[n] + f \cdot v[n-D] \\
+  y[n] &= x[n] + m \cdot v[n-D]
+\end{align}
+where $x$ is the input, $y$ the output, $v$ the signal stored in the delay buffer, $D$ the delay in samples, $f$ the feedback and $m$ the mix. $f$ and $m$ are Q8 fixed-point values ($256 = 1.0$). The defaults are $D = 7324$ samples (\SI{300}{\milli\second}), $f = 0.4$ and $m = 0.5$. $f$ is limited to $0.9$ so the echoes always fade out, and every result is saturated to 16 bits so an overflow clips instead of wrapping around.
+
+\begin{lstlisting}[caption={\texttt{Delay::process}: one sample through the ring buffer.},label={lst:delay}]
+short Delay::process(short x)
+{
+    short delayed = getDelaySample();              // v[n-D]
+    short output  = clamp16(x + ((mix * delayed) >> 8));
+    buffer[w]     = clamp16(x + ((fb  * delayed) >> 8));
+    w++;
+    if (w >= DELAY_BUFFER_SIZE) w = 0;              // wrap around
+    return output;
+}
+\end{lstlisting}
+
+The buffer is a ring buffer of 24\,414 samples, which is \SI{1}{\second} at $f_s$. A write index moves one place per sample and wraps around, and the read index is $D$ places behind it. Each sample costs two multiplications and two memory accesses, whatever the delay length. The buffer is \SI{48.8}{\kilo\byte}, so it is a static array in DDR memory. It is too large for a thread stack (\SI{8}{\kilo\byte}) or the FreeRTOS heap (\SI{64}{\kilo\byte}).
+
+We put the delay in software because it needs a lot of memory and very little computation. In the PL the buffer would use about 22 BRAM\_18K blocks, nearly as many as the cab sim, to save only a few operations per sample. Calling a core also costs about \SI{2}{\micro\second} of AXI4-Lite communication (\cref{sec:implementation}), which is more than the delay takes to compute on the CPU.
 
 \subsection{Design patterns}
-\todo[inline]{Motivate the choice of each pattern.}
+\Cref{tab:patterns} lists the patterns we use and where they come from.
 
 \begin{table}[H]
   \centering
   \caption{Design patterns used in the software.}
   \label{tab:patterns}
-  \begin{tabular}{lll}
+  \begin{tabular}{p{3.6cm}p{5.4cm}p{4.6cm}}
     \toprule
-    Pattern & Used in & Why \\
+    Pattern & Used in & From \\
     \midrule
-    Pattern 1 & [Class or module] & [Reason] \\
-    Pattern 2 & [Class or module] & [Reason] \\
+    Wrapper Facade (OS abstraction) & \texttt{Thread}, \texttt{Mutex}, \texttt{MutexGuard} & Base project \\
+    Proxy (driver class) & \texttt{DistortionHLS}, \texttt{CabsimHLS} (and \texttt{FirHLS}, \texttt{EqHLS}) & Base project; applied by us to our two cores \\
+    Shared resource with scoped locking & \texttt{UserParameters} with \texttt{MutexGuard} & Base project; extended with our settings \\
+    Ring buffer & \texttt{Delay} & Our own \\
     \bottomrule
   \end{tabular}
 \end{table}
+
+\paragraph{Wrapper Facade.}
+The AbstractOS classes wrap FreeRTOS calls in small C++ classes: \texttt{Thread} wraps \texttt{xTaskCreate}, \texttt{taskYIELD} and \texttt{vTaskDelay}, and \texttt{Mutex} wraps a FreeRTOS mutex semaphore. The application code never calls FreeRTOS directly, so a thread is simply a class with a \texttt{run()} method, and the RTOS could be replaced by rewriting only the OS package. The assignment asks us to use this package, and it fits the two-part split above.
+
+\paragraph{Proxy.}
+Each HLS core is used through a driver class with the same interface, \texttt{processSample()} and \texttt{getProcessed()}. The class hides the generated \texttt{XDistortion\_*} and \texttt{XCabsim\_*} register functions and the conversion between 24-bit and 16-bit samples. Because all cores look the same to \texttt{AudioThread}, a new effect is added by writing one driver class and one \texttt{if} block in the chain. We followed the pattern of \texttt{FirHLS} from the base project, and added \texttt{setParameters()}, which only writes when a value changes.
+
+\paragraph{Shared resource with scoped locking.}
+\texttt{UserParameters} is the only data the two threads share. The mutex makes each read and write atomic, so the audio thread never sees half of an update, for example a new gain together with an old threshold. \texttt{MutexGuard} releases the mutex in its destructor, so no method can return with the lock held. The critical sections only copy a few values, so the audio thread is blocked for a very short time at most.
+
+\paragraph{Ring buffer.}
+A ring buffer gives the delay a constant cost per sample: one read, one write and moving an index. Shifting the whole buffer each sample would cost 24\,414 copies per sample, which would not fit in the \SI{40.96}{\micro\second} budget.

@@ -25,10 +25,9 @@ Following figure \ref{fig:use-cases} we can setup the following functional requi
 
 \subsection{Non-functional requirements}
 
-The focus of the non-functional requirements are about making the experience for the user as good as possible. For the user a large delay from input to output would cause annoyance. Since the user is playing live and expects to hear the sound from the guitar as soon as possible. Therefore, we require a latency of less than \SI{10}{\milli\second} from input to output.
+The focus of the non-functional requirements are a lot more about making the experience for the user as good as possible. A guitar player notices it quickly if the sound comes too late, if it crackles, or if a button does not react. That is why most of the requirements below are about time.
 
-To keep the tone of the guitar, the sample rate must be high enough. We require at least \SI{20}{\kilo\hertz}, which makes it possible to reproduce frequencies up to \SI{10}{\kilo\hertz}. No samples may be lost, so all processing of a sample must be
-finished before the next one arrives. With a sample rate of $f_s$, this gives a deadline of $1/f_s$ per sample, also in the worst case.
+The audio codec on the Zybo Z7 runs at a sample rate of \SI{24414}{\hertz} (\SI{50}{\mega\hertz}/2048). This means a new sample arrives about every \SI{41}{\micro\second}, and all enabled effects must be done with a sample before the next one arrives. If they are not, samples are lost and the user hears clicks in the sound. This is the hard real-time deadline of the system.
 
 \begin{table}[H]
   \centering
@@ -36,11 +35,18 @@ finished before the next one arrives. With a sample rate of $f_s$, this gives a 
   \label{tab:requirements}
   \begin{tabular}{llp{9cm}}
     \toprule
-    ID & Requirement & Target \\
+    ID & Priority & Requirement \\
     \midrule
-    N1 & Sample rate & At least \SI{20}{\kilo\hertz} \\
-    N2 & Throughput  & No lost samples: worst-case processing time below $1/f_s$ \\
-    N3 & Latency     & Below \SI{10}{\milli\second} from input to output \\
+    NF1 & Must   & All enabled effects must process one sample in less than one sample period, \SI{41}{\micro\second}, so no samples are lost. \\
+    NF2 & Must   & The time from the guitar signal enters the board until it is heard in the headset must be below \SI{10}{\milli\second}, so the player does not notice a delay. \\
+    NF3 & Must   & The audio must not crackle or click while effects are turned on or off. \\
+    NF4 & Should & A button press must change the sound within \SI{200}{\milli\second}. \\
+    NF5 & Should & The delay effect should support delay times up to \SI{1}{\second}. \\
+    NF6 & Should & The cabinet simulator should use an impulse response of 1024 taps. \\
+    NF7 & Should & The distortion, cabinet simulator and delay should all be able to run at the same time. \\
+    NF8 & Should & The hardware cores must fit in the FPGA of the Zybo Z7-10 together with the existing audio design. \\
     \bottomrule
   \end{tabular}
 \end{table}
+
+NF1 and NF2 are the most important, because a guitar pedal that is too slow is not usable when playing live. NF6 and NF7 together are what makes the system heavy to compute, since the cabinet simulator alone needs 1024 multiplications per sample. This is the reason we look at moving effects to hardware in \cref{sec:system-model}.
