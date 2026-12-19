@@ -1,0 +1,317 @@
+
+
+================================================================
+== Vivado HLS Report for 'cabsim'
+================================================================
+* Date:           Fri Dec  4 14:23:34 2026
+
+* Version:        2017.2 (Build 1909853 on Thu Jun 15 18:55:24 MDT 2017)
+* Project:        HLS_Cabsim
+* Solution:       solution1
+* Product family: zynq
+* Target device:  xc7z010clg400-1
+
+
+================================================================
+== Performance Estimates
+================================================================
++ Timing (ns): 
+    * Summary: 
+    +--------+-------+----------+------------+
+    |  Clock | Target| Estimated| Uncertainty|
+    +--------+-------+----------+------------+
+    |ap_clk  |  20.00|     16.99|        2.50|
+    +--------+-------+----------+------------+
+
++ Latency (clock cycles): 
+    * Summary: 
+    +-----+-----+-----+-----+---------+
+    |  Latency  |  Interval | Pipeline|
+    | min | max | min | max |   Type  |
+    +-----+-----+-----+-----+---------+
+    |  132|  132|  133|  133|   none  |
+    +-----+-----+-----+-----+---------+
+
+    + Detail: 
+        * Instance: 
+        N/A
+
+        * Loop: 
+        +----------+-----+-----+----------+-----------+-----------+------+----------+
+        |          |  Latency  | Iteration|  Initiation Interval  | Trip |          |
+        | Loop Name| min | max |  Latency |  achieved |   target  | Count| Pipelined|
+        +----------+-----+-----+----------+-----------+-----------+------+----------+
+        |- TAPS    |  129|  129|         3|          1|          1|   128|    yes   |
+        |- TAPS    |  129|  129|         3|          1|          1|   128|    yes   |
+        +----------+-----+-----+----------+-----------+-----------+------+----------+
+
+
+
+================================================================
+== Utilization Estimates
+================================================================
+* Summary: 
++-----------------+---------+-------+-------+-------+
+|       Name      | BRAM_18K| DSP48E|   FF  |  LUT  |
++-----------------+---------+-------+-------+-------+
+|DSP              |        -|     16|      -|      -|
+|Expression       |        -|      -|   1155|    685|
+|FIFO             |        -|      -|      -|      -|
+|Instance         |        0|      -|     80|    104|
+|Memory           |       24|      -|      0|      0|
+|Multiplexer      |        -|      -|      -|    492|
+|Register         |        -|      -|    601|      -|
++-----------------+---------+-------+-------+-------+
+|Total            |       24|     16|   1836|   1281|
++-----------------+---------+-------+-------+-------+
+|Available        |      120|     80|  35200|  17600|
++-----------------+---------+-------+-------+-------+
+|Utilization (%)  |       20|     20|      5|      7|
++-----------------+---------+-------+-------+-------+
+
++ Detail: 
+    * Instance: 
+    +-----------------------+---------------------+---------+-------+----+-----+
+    |        Instance       |        Module       | BRAM_18K| DSP48E| FF | LUT |
+    +-----------------------+---------------------+---------+-------+----+-----+
+    |cabsim_cab_io_s_axi_U  |cabsim_cab_io_s_axi  |        0|      0|  80|  104|
+    +-----------------------+---------------------+---------+-------+----+-----+
+    |Total                  |                     |        0|      0|  80|  104|
+    +-----------------------+---------------------+---------+-------+----+-----+
+
+    * DSP48: 
+    +--------------------------+----------------------+--------------+
+    |         Instance         |        Module        |  Expression  |
+    +--------------------------+----------------------+--------------+
+    |cabsim_mac_muladdcud_U1   |cabsim_mac_muladdcud  | i0 + i1 * i2 |
+    |cabsim_mac_muladdcud_U9   |cabsim_mac_muladdcud  | i0 + i1 * i2 |
+    |cabsim_mac_muladdeOg_U3   |cabsim_mac_muladdeOg  | i0 + i1 * i2 |
+    |cabsim_mac_muladdeOg_U11  |cabsim_mac_muladdeOg  | i0 + i1 * i2 |
+    |cabsim_mac_muladdg8j_U5   |cabsim_mac_muladdg8j  | i0 + i1 * i2 |
+    |cabsim_mac_muladdg8j_U13  |cabsim_mac_muladdg8j  | i0 + i1 * i2 |
+    |cabsim_mac_muladdibs_U7   |cabsim_mac_muladdibs  | i0 + i1 * i2 |
+    |cabsim_mac_muladdibs_U15  |cabsim_mac_muladdibs  | i0 + i1 * i2 |
+    |cabsim_mul_mul_13bkb_U0   |cabsim_mul_mul_13bkb  |    i0 * i1   |
+    |cabsim_mul_mul_13bkb_U8   |cabsim_mul_mul_13bkb  |    i0 * i1   |
+    |cabsim_mul_mul_13fYi_U4   |cabsim_mul_mul_13fYi  |    i0 * i1   |
+    |cabsim_mul_mul_13fYi_U12  |cabsim_mul_mul_13fYi  |    i0 * i1   |
+    |cabsim_mul_mul_14dEe_U2   |cabsim_mul_mul_14dEe  |    i0 * i1   |
+    |cabsim_mul_mul_14dEe_U10  |cabsim_mul_mul_14dEe  |    i0 * i1   |
+    |cabsim_mul_mul_16hbi_U6   |cabsim_mul_mul_16hbi  |    i0 * i1   |
+    |cabsim_mul_mul_16hbi_U14  |cabsim_mul_mul_16hbi  |    i0 * i1   |
+    +--------------------------+----------------------+--------------+
+
+    * Memory: 
+    +----------------+---------------------+---------+---+----+------+-----+------+-------------+
+    |     Memory     |        Module       | BRAM_18K| FF| LUT| Words| Bits| Banks| W*Bits*Banks|
+    +----------------+---------------------+---------+---+----+------+-----+------+-------------+
+    |bufB_6_U        |cabsim_bufB_6        |        1|  0|   0|   128|   16|     1|         2048|
+    |bufA_7_U        |cabsim_bufB_6        |        1|  0|   0|   128|   16|     1|         2048|
+    |bufB_5_U        |cabsim_bufB_6        |        1|  0|   0|   128|   16|     1|         2048|
+    |bufA_6_U        |cabsim_bufB_6        |        1|  0|   0|   128|   16|     1|         2048|
+    |bufB_4_U        |cabsim_bufB_6        |        1|  0|   0|   128|   16|     1|         2048|
+    |bufA_5_U        |cabsim_bufB_6        |        1|  0|   0|   128|   16|     1|         2048|
+    |bufB_3_U        |cabsim_bufB_6        |        1|  0|   0|   128|   16|     1|         2048|
+    |bufA_4_U        |cabsim_bufB_6        |        1|  0|   0|   128|   16|     1|         2048|
+    |bufB_2_U        |cabsim_bufB_6        |        1|  0|   0|   128|   16|     1|         2048|
+    |bufA_3_U        |cabsim_bufB_6        |        1|  0|   0|   128|   16|     1|         2048|
+    |bufB_1_U        |cabsim_bufB_6        |        1|  0|   0|   128|   16|     1|         2048|
+    |bufA_2_U        |cabsim_bufB_6        |        1|  0|   0|   128|   16|     1|         2048|
+    |bufB_0_U        |cabsim_bufB_6        |        1|  0|   0|   128|   16|     1|         2048|
+    |bufA_1_U        |cabsim_bufB_6        |        1|  0|   0|   128|   16|     1|         2048|
+    |bufB_7_U        |cabsim_bufB_6        |        1|  0|   0|   128|   16|     1|         2048|
+    |bufA_0_U        |cabsim_bufB_6        |        1|  0|   0|   128|   16|     1|         2048|
+    |cab_coeffs_0_U  |cabsim_cab_coeffs_0  |        1|  0|   0|   128|   14|     1|         1792|
+    |cab_coeffs_1_U  |cabsim_cab_coeffs_1  |        1|  0|   0|   128|   14|     1|         1792|
+    |cab_coeffs_2_U  |cabsim_cab_coeffs_2  |        1|  0|   0|   128|   13|     1|         1664|
+    |cab_coeffs_3_U  |cabsim_cab_coeffs_3  |        1|  0|   0|   128|   12|     1|         1536|
+    |cab_coeffs_4_U  |cabsim_cab_coeffs_4  |        1|  0|   0|   128|   14|     1|         1792|
+    |cab_coeffs_5_U  |cabsim_cab_coeffs_5  |        1|  0|   0|   128|   14|     1|         1792|
+    |cab_coeffs_6_U  |cabsim_cab_coeffs_6  |        1|  0|   0|   128|   13|     1|         1664|
+    |cab_coeffs_7_U  |cabsim_cab_coeffs_7  |        1|  0|   0|   128|   12|     1|         1536|
+    +----------------+---------------------+---------+---+----+------+-----+------+-------------+
+    |Total           |                     |       24|  0|   0|  3072|  362|    24|        46336|
+    +----------------+---------------------+---------+---+----+------+-----+------+-------------+
+
+    * FIFO: 
+    N/A
+
+    * Expression: 
+    +-------------------------+----------+-------+-----+----+------------+------------+
+    |      Variable Name      | Operation| DSP48E|  FF | LUT| Bitwidth P0| Bitwidth P1|
+    +-------------------------+----------+-------+-----+----+------------+------------+
+    |acc_2_fu_1415_p2         |     +    |      0|  119|  43|          15|          38|
+    |acc_3_7_fu_1409_p2       |     +    |      0|  119|  43|          38|          38|
+    |acc_4_7_fu_1052_p2       |     +    |      0|  119|  43|          38|          38|
+    |tmp10_fu_1390_p2         |     +    |      0|   95|  35|          30|          30|
+    |tmp1_fu_1024_p2          |     +    |      0|    0|  31|          31|          31|
+    |tmp4_fu_1033_p2          |     +    |      0|   95|  35|          30|          30|
+    |tmp7_fu_1381_p2          |     +    |      0|    0|  31|          31|          31|
+    |tmp_25_fu_1399_p2        |     +    |      0|    0|  31|          31|          31|
+    |tmp_2_1_fu_756_p2        |     +    |      0|   38|  16|          11|           3|
+    |tmp_2_2_fu_782_p2        |     +    |      0|   38|  16|          11|           3|
+    |tmp_2_3_fu_808_p2        |     +    |      0|   38|  16|          11|           4|
+    |tmp_2_4_fu_834_p2        |     +    |      0|   38|  16|          11|           4|
+    |tmp_2_5_fu_860_p2        |     +    |      0|   38|  16|          11|           4|
+    |tmp_2_6_fu_886_p2        |     +    |      0|   38|  16|          11|           4|
+    |tmp_2_7_fu_918_p2        |     +    |      0|   38|  16|          11|           5|
+    |tmp_43_fu_1042_p2        |     +    |      0|    0|  31|          31|          31|
+    |tmp_7_1_fu_1113_p2       |     +    |      0|   38|  16|          11|           3|
+    |tmp_7_2_fu_1139_p2       |     +    |      0|   38|  16|          11|           3|
+    |tmp_7_3_fu_1165_p2       |     +    |      0|   38|  16|          11|           4|
+    |tmp_7_4_fu_1191_p2       |     +    |      0|   38|  16|          11|           4|
+    |tmp_7_5_fu_1217_p2       |     +    |      0|   38|  16|          11|           4|
+    |tmp_7_6_fu_1243_p2       |     +    |      0|   38|  16|          11|           4|
+    |tmp_7_7_fu_1275_p2       |     +    |      0|   38|  16|          11|           5|
+    |tmp_7_fu_1077_p2         |     +    |      0|   38|  16|          11|           2|
+    |tmp_s_fu_720_p2          |     +    |      0|   38|  16|          11|           2|
+    |icmp_fu_1441_p2          |   icmp   |      0|    0|   4|           8|           1|
+    |tmp_1_i_fu_1447_p2       |   icmp   |      0|    0|  13|          23|          17|
+    |tmp_5_7_fu_1269_p2       |   icmp   |      0|    0|   6|          11|           1|
+    |tmp_6_7_fu_912_p2        |   icmp   |      0|    0|   6|          11|           1|
+    |tmp_45_fu_1471_p2        |    or    |      0|    0|   2|           1|           1|
+    |p_i_fu_1463_p3           |  select  |      0|    0|  17|           1|          15|
+    |sampleOut                |  select  |      0|    0|  16|           1|          16|
+    |x_1_7_fu_996_p3          |  select  |      0|    0|  16|           1|          16|
+    |x_7_fu_1353_p3           |  select  |      0|    0|  16|           1|          16|
+    |ap_enable_pp0            |    xor   |      0|    0|   2|           1|           2|
+    |ap_enable_pp1            |    xor   |      0|    0|   2|           1|           2|
+    |ap_enable_reg_pp0_iter1  |    xor   |      0|    0|   2|           1|           2|
+    |ap_enable_reg_pp1_iter1  |    xor   |      0|    0|   2|           1|           2|
+    |tmp_8_fu_1058_p2         |    xor   |      0|    0|   2|           1|           2|
+    +-------------------------+----------+-------+-----+----+------------+------------+
+    |Total                    |          |      0| 1155| 685|         514|         450|
+    +-------------------------+----------+-------+-----+----+------------+------------+
+
+    * Multiplexer: 
+    +-------------------------+----+-----------+-----+-----------+
+    |           Name          | LUT| Input Size| Bits| Total Bits|
+    +-------------------------+----+-----------+-----+-----------+
+    |acc2_reg_697             |   9|          2|   38|         76|
+    |acc_1_reg_651            |   9|          2|   38|         76|
+    |acc_reg_674              |   9|          2|   38|         76|
+    |ap_NS_fsm                |  33|          6|    1|          6|
+    |ap_enable_reg_pp0_iter1  |   9|          2|    1|          2|
+    |ap_enable_reg_pp0_iter2  |   9|          2|    1|          2|
+    |ap_enable_reg_pp1_iter1  |   9|          2|    1|          2|
+    |ap_enable_reg_pp1_iter2  |   9|          2|    1|          2|
+    |bufA_0_address0          |  15|          3|    7|         21|
+    |bufA_1_address0          |  15|          3|    7|         21|
+    |bufA_2_address0          |  15|          3|    7|         21|
+    |bufA_3_address0          |  15|          3|    7|         21|
+    |bufA_4_address0          |  15|          3|    7|         21|
+    |bufA_5_address0          |  15|          3|    7|         21|
+    |bufA_6_address0          |  15|          3|    7|         21|
+    |bufA_7_address0          |  15|          3|    7|         21|
+    |bufB_0_address0          |  15|          3|    7|         21|
+    |bufB_1_address0          |  15|          3|    7|         21|
+    |bufB_2_address0          |  15|          3|    7|         21|
+    |bufB_3_address0          |  15|          3|    7|         21|
+    |bufB_4_address0          |  15|          3|    7|         21|
+    |bufB_5_address0          |  15|          3|    7|         21|
+    |bufB_6_address0          |  15|          3|    7|         21|
+    |bufB_7_address0          |  15|          3|    7|         21|
+    |cab_coeffs_0_address0    |  15|          3|    7|         21|
+    |cab_coeffs_1_address0    |  15|          3|    7|         21|
+    |cab_coeffs_2_address0    |  15|          3|    7|         21|
+    |cab_coeffs_3_address0    |  15|          3|    7|         21|
+    |cab_coeffs_4_address0    |  15|          3|    7|         21|
+    |cab_coeffs_5_address0    |  15|          3|    7|         21|
+    |cab_coeffs_6_address0    |  15|          3|    7|         21|
+    |cab_coeffs_7_address0    |  15|          3|    7|         21|
+    |i_0_i2_phi_fu_690_p4     |   9|          2|   11|         22|
+    |i_0_i2_reg_686           |   9|          2|   11|         22|
+    |i_0_i_phi_fu_667_p4      |   9|          2|   11|         22|
+    |i_0_i_reg_663            |   9|          2|   11|         22|
+    +-------------------------+----+-----------+-----+-----------+
+    |Total                    | 492|        100|  331|        834|
+    +-------------------------+----+-----------+-----+-----------+
+
+    * Register: 
+    +---------------------------------+----+----+-----+-----------+
+    |               Name              | FF | LUT| Bits| Const Bits|
+    +---------------------------------+----+----+-----+-----------+
+    |acc2_reg_697                     |  38|   0|   38|          0|
+    |acc_1_reg_651                    |  38|   0|   38|          0|
+    |acc_reg_674                      |  38|   0|   38|          0|
+    |ap_CS_fsm                        |   5|   0|    5|          0|
+    |ap_enable_reg_pp0_iter0          |   1|   0|    1|          0|
+    |ap_enable_reg_pp0_iter1          |   1|   0|    1|          0|
+    |ap_enable_reg_pp0_iter2          |   1|   0|    1|          0|
+    |ap_enable_reg_pp1_iter0          |   1|   0|    1|          0|
+    |ap_enable_reg_pp1_iter1          |   1|   0|    1|          0|
+    |ap_enable_reg_pp1_iter2          |   1|   0|    1|          0|
+    |ap_reg_pp0_iter1_tmp_4_reg_1609  |   1|   0|    1|          0|
+    |ap_reg_pp1_iter1_tmp_3_reg_1773  |   1|   0|    1|          0|
+    |bufA_6_load_reg_1902             |  16|   0|   16|          0|
+    |bufB_6_load_reg_1738             |  16|   0|   16|          0|
+    |i_0_i2_reg_686                   |  11|   0|   11|          0|
+    |i_0_i_reg_663                    |  11|   0|   11|          0|
+    |newIndex10_cast_reg_1628         |   9|   0|   32|         23|
+    |newIndex11_cast_reg_1643         |   9|   0|   32|         23|
+    |newIndex12_cast_reg_1658         |   9|   0|   32|         23|
+    |newIndex13_cast_reg_1673         |   9|   0|   32|         23|
+    |newIndex14_cast_reg_1688         |   9|   0|   32|         23|
+    |newIndex15_cast_reg_1703         |   9|   0|   32|         23|
+    |newIndex2_cast_reg_1792          |   9|   0|   32|         23|
+    |newIndex3_cast_reg_1807          |   9|   0|   32|         23|
+    |newIndex4_cast_reg_1822          |   9|   0|   32|         23|
+    |newIndex5_cast_reg_1837          |   9|   0|   32|         23|
+    |newIndex6_cast_reg_1852          |   9|   0|   32|         23|
+    |newIndex7_cast_reg_1867          |   9|   0|   32|         23|
+    |newIndex8_cast_reg_1613          |   9|   0|   32|         23|
+    |newIndex_cast_reg_1777           |   9|   0|   32|         23|
+    |readA                            |   1|   0|    1|          0|
+    |readA_load_reg_1604              |   1|   0|    1|          0|
+    |sampleIn_read_reg_1598           |  16|   0|   16|          0|
+    |tmp11_reg_1922                   |  28|   0|   28|          0|
+    |tmp12_reg_1927                   |  30|   0|   30|          0|
+    |tmp3_reg_1753                    |  30|   0|   30|          0|
+    |tmp5_reg_1758                    |  28|   0|   28|          0|
+    |tmp6_reg_1763                    |  30|   0|   30|          0|
+    |tmp9_reg_1917                    |  30|   0|   30|          0|
+    |tmp_11_1_reg_1912                |  29|   0|   29|          0|
+    |tmp_14_1_reg_1748                |  29|   0|   29|          0|
+    |tmp_28_reg_1623                  |   8|   0|    8|          0|
+    |tmp_2_7_reg_1723                 |  11|   0|   11|          0|
+    |tmp_2_reg_1787                   |   8|   0|    8|          0|
+    |tmp_3_reg_1773                   |   1|   0|    1|          0|
+    |tmp_4_reg_1609                   |   1|   0|    1|          0|
+    |tmp_5_7_reg_1882                 |   1|   0|    1|          0|
+    |tmp_6_7_reg_1718                 |   1|   0|    1|          0|
+    |tmp_7_7_reg_1887                 |  11|   0|   11|          0|
+    +---------------------------------+----+----+-----+-----------+
+    |Total                            | 601|   0|  923|        322|
+    +---------------------------------+----+----+-----+-----------+
+
+
+
+================================================================
+== Interface
+================================================================
+* Summary: 
++----------------------+-----+-----+------------+--------------+--------------+
+|       RTL Ports      | Dir | Bits|  Protocol  | Source Object|    C Type    |
++----------------------+-----+-----+------------+--------------+--------------+
+|s_axi_cab_io_AWVALID  |  in |    1|    s_axi   |    cab_io    |    pointer   |
+|s_axi_cab_io_AWREADY  | out |    1|    s_axi   |    cab_io    |    pointer   |
+|s_axi_cab_io_AWADDR   |  in |    5|    s_axi   |    cab_io    |    pointer   |
+|s_axi_cab_io_WVALID   |  in |    1|    s_axi   |    cab_io    |    pointer   |
+|s_axi_cab_io_WREADY   | out |    1|    s_axi   |    cab_io    |    pointer   |
+|s_axi_cab_io_WDATA    |  in |   32|    s_axi   |    cab_io    |    pointer   |
+|s_axi_cab_io_WSTRB    |  in |    4|    s_axi   |    cab_io    |    pointer   |
+|s_axi_cab_io_ARVALID  |  in |    1|    s_axi   |    cab_io    |    pointer   |
+|s_axi_cab_io_ARREADY  | out |    1|    s_axi   |    cab_io    |    pointer   |
+|s_axi_cab_io_ARADDR   |  in |    5|    s_axi   |    cab_io    |    pointer   |
+|s_axi_cab_io_RVALID   | out |    1|    s_axi   |    cab_io    |    pointer   |
+|s_axi_cab_io_RREADY   |  in |    1|    s_axi   |    cab_io    |    pointer   |
+|s_axi_cab_io_RDATA    | out |   32|    s_axi   |    cab_io    |    pointer   |
+|s_axi_cab_io_RRESP    | out |    2|    s_axi   |    cab_io    |    pointer   |
+|s_axi_cab_io_BVALID   | out |    1|    s_axi   |    cab_io    |    pointer   |
+|s_axi_cab_io_BREADY   |  in |    1|    s_axi   |    cab_io    |    pointer   |
+|s_axi_cab_io_BRESP    | out |    2|    s_axi   |    cab_io    |    pointer   |
+|ap_clk                |  in |    1| ap_ctrl_hs |    cabsim    | return value |
+|ap_rst_n              |  in |    1| ap_ctrl_hs |    cabsim    | return value |
+|interrupt             | out |    1| ap_ctrl_hs |    cabsim    | return value |
++----------------------+-----+-----+------------+--------------+--------------+
+

@@ -1,0 +1,31 @@
+# The root .gitignore is a generic C++ one. These are real project files here:
+!Makefile
+!vivado_hls.app
+
+# Vivado: regenerated when the project is opened or built
+*.cache/
+*.runs/
+*.hw/
+*.ip_user_files/
+*.sim/
+.Xil/
+*.jou
+*.str
+*_bak
+
+# Xilinx SDK: workspace state and build output
+.metadata/
+RemoteSystemsTempFiles/
+webtalk/
+Debug/
+Release/
+
+# Vivado HLS: simulation and synthesis scratch (the reports are kept)
+.autopilot/
+csim/
+**/solution1/sim/*
+!**/solution1/sim/report/
+**/solution1/sim/report/*
+!**/solution1/sim/report/*_cosim.rpt
+**/solution1/syn/*
+!**/solution1/syn/report/
