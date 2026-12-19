@@ -45,6 +45,9 @@
 % Hide all of them with: \usepackage[disable]{todonotes}
 \setlength{\marginparwidth}{2cm}
 \usepackage[colorinlistoftodos]{todonotes}
+% \figplaceholder{Text}: a grey box standing in for a figure that is not made yet
+\newcommand{\figplaceholder}[1]{%
+  \fbox{\parbox[c][4cm][c]{0.8\textwidth}{\centering\color{gray}\small [Figure: #1]}}}
 
 % --- References (biber) ------------------------------------------------------
 \usepackage{csquotes}
