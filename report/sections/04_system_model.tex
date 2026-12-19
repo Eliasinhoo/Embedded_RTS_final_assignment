@@ -1,8 +1,17 @@
-\section{System Architecture}
-\label{sec:architecture}
+\section{System Model and Architecture}
+\label{sec:system-model}
 
-\subsection{Overview}
-\todo[inline]{Describe the platform (Zybo Z7-10) and how the parts are connected. The signal chain is shown in \cref{fig:signal-chain}.}
+\subsection{Structure}
+\todo[inline]{Block definition and internal block diagrams, following the methodology in \cref{sec:methodology}.}
+
+\subsection{Behavior}
+\todo[inline]{Sequence, activity or state machine diagrams.}
+
+\subsection{Alternative HW/SW architectures}
+\todo[inline]{Suggest at least two ways to split the system between hardware and software, and compare them.}
+
+\subsection{Selected architecture}
+\todo[inline]{Which architecture did you choose, and why? \Cref{fig:signal-chain} shows the mapping of the effects.}
 
 \begin{figure}[H]
   \centering
@@ -22,12 +31,6 @@
     \draw[->] (cab) -- (delay);
     \draw[->] (delay) -- (out);
   \end{tikzpicture}
-  \caption{Signal chain of the effects. Each effect can be switched on and off. Blue blocks run in the programmable logic, orange blocks on the CPU.}
+  \caption{Mapping of the effects. Blue blocks are hardware components, orange blocks run in software.}
   \label{fig:signal-chain}
 \end{figure}
-
-\subsection{Hardware/software partitioning}
-\todo[inline]{Why are distortion and cabinet simulation in hardware and the delay in software? Argue from computation, memory and timing.}
-
-\subsection{Hardware/software interface}
-\todo[inline]{AXI-Lite registers, how a core is started and how the CPU knows it is done.}

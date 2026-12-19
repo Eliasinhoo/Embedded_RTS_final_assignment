@@ -3,13 +3,13 @@
 \input{preamble}
 
 % --- Report details: fill these in -------------------------------------------
-\newcommand{\reporttitle}{Guitar Pedal on a Zynq SoC}
+\newcommand{\reporttitle}{Guitar Pedal chain on a Zynq SoC}
 \newcommand{\reportsubtitle}{Final assignment}
 \newcommand{\coursename}{Embedded Real-Time Systems}
-\newcommand{\institution}{[University, department]}
+\newcommand{\institution}{Aarhus University}
 \newcommand{\authorlist}{%
-  Name 1 & Student ID 1 \\
-  Name 2 & Student ID 2 \\
+    Jonas Gjørup Bilde & 202009421 \\
+    Elias Ydri & 202603601 \\
 }
 \newcommand{\supervisor}{[Supervisor]}
 \newcommand{\handindate}{\today}
@@ -19,23 +19,18 @@
 \input{sections/00_titlepage}
 
 \pagenumbering{roman}
-\input{sections/01_abstract}
 \tableofcontents
 \clearpage
 
+% One section per numbered task in the assignment
 \pagenumbering{arabic}
-\input{sections/02_introduction}
-\input{sections/03_requirements}
-\input{sections/04_architecture}
-\input{sections/05_hardware}
-\input{sections/06_software}
-\input{sections/07_results}
-\input{sections/08_discussion}
-\input{sections/09_conclusion}
+\input{sections/01_methodology}
+\input{sections/02_requirements}
+\input{sections/03_system_model}
+\input{sections/04_software}
+\input{sections/05_hls}
+\input{sections/06_implementation}
 
 \printbibliography[heading=bibintoc]
-
-\appendix
-\input{sections/10_appendix}
 
 \end{document}

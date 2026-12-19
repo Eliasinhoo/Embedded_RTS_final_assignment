@@ -1,0 +1,62 @@
+% $ biblatex auxiliary file $
+% $ biblatex bbl format version 3.3 $
+% Do not modify the above lines!
+%
+% This is an auxiliary file used by the 'biblatex' package.
+% This file may safely be deleted. It will be recreated by
+% biber as required.
+%
+\begingroup
+\makeatletter
+\@ifundefined{ver@biblatex.sty}
+  {\@latex@error
+     {Missing 'biblatex' package}
+     {The bibliography requires the 'biblatex' package.}
+      \aftergroup\endinput}
+  {}
+\endgroup
+
+
+\refsection{0}
+  \datalist[entry]{none/global//global/global/global}
+    \entry{barry2016freertos}{book}{}{}
+      \name{author}{1}{}{%
+        {{hash=f480661209a4ab39f37b423457690b91}{%
+           family={Barry},
+           familyi={B\bibinitperiod},
+           given={Richard},
+           giveni={R\bibinitperiod}}}%
+      }
+      \list{publisher}{1}{%
+        {Real Time Engineers Ltd.}%
+      }
+      \strng{namehash}{f480661209a4ab39f37b423457690b91}
+      \strng{fullhash}{f480661209a4ab39f37b423457690b91}
+      \strng{fullhashraw}{f480661209a4ab39f37b423457690b91}
+      \strng{bibnamehash}{f480661209a4ab39f37b423457690b91}
+      \strng{authorbibnamehash}{f480661209a4ab39f37b423457690b91}
+      \strng{authornamehash}{f480661209a4ab39f37b423457690b91}
+      \strng{authorfullhash}{f480661209a4ab39f37b423457690b91}
+      \strng{authorfullhashraw}{f480661209a4ab39f37b423457690b91}
+      \field{sortinit}{1}
+      \field{sortinithash}{4f6aaa89bab872aa0999fec09ff8e98a}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{title}{Mastering the {FreeRTOS} Real Time Kernel: A Hands-On Tutorial Guide}
+      \field{year}{2016}
+    \endentry
+    \entry{ug902}{manual}{}{}
+      \list{organization}{1}{%
+        {Xilinx}%
+      }
+      \field{sortinit}{2}
+      \field{sortinithash}{8b555b3791beccb63322c22f3320aa9a}
+      \field{labeltitlesource}{title}
+      \field{number}{UG902 (v2017.2)}
+      \field{title}{Vivado Design Suite User Guide: High-Level Synthesis}
+      \field{year}{2017}
+    \endentry
+  \enddatalist
+\endrefsection
+\endinput
+

@@ -1,31 +1,22 @@
-\section{Requirements}
+\section{Requirement Specification}
 \label{sec:requirements}
 
 \subsection{Functional requirements}
-\todo[inline]{Use cases or a numbered list. The results section should test each requirement by its ID.}
+\todo[inline]{Use case diagram and a short description of each use case.}
+
+\subsection{Non-functional requirements}
+\todo[inline]{Focus on performance: throughput (sample rate) and latency (deadline per sample).}
 
 \begin{table}[H]
   \centering
-  \caption{Functional requirements.}
-  \label{tab:functional-requirements}
-  \begin{tabular}{llp{9cm}}
+  \caption{Non-functional requirements.}
+  \label{tab:requirements}
+  \begin{tabular}{lll}
     \toprule
-    ID & Priority & Requirement \\
+    ID & Requirement & Target \\
     \midrule
-    F1 & Must   & [Requirement] \\
-    F2 & Should & [Requirement] \\
+    N1 & Throughput & [Target] \\
+    N2 & Latency    & [Target] \\
     \bottomrule
   \end{tabular}
 \end{table}
-
-\subsection{Real-time requirements}
-\todo[inline]{State the sample rate and the deadline it gives. Say whether the deadline is hard, firm or soft, and why.}
-
-All processing of a sample must finish before the next one arrives. At sample rate $f_s$ the deadline is
-\begin{equation}
-  D = T_s = \frac{1}{f_s}.
-  \label{eq:deadline}
-\end{equation}
-
-\subsection{Other non-functional requirements}
-\todo[inline]{Audio latency, FPGA resource usage, sound quality, usability.}

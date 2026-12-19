@@ -1,0 +1,24 @@
+\section{Implementation and Test}
+\label{sec:implementation}
+
+\subsection{Implementation on the Zybo board}
+\todo[inline]{Which part was implemented, the Vivado block design, and how the HLS cores are connected to the CPU.}
+
+\subsection{Test results}
+\todo[inline]{Test setup, measured times and audio results. Compare with \cref{tab:requirements} and end with a short conclusion.}
+
+\begin{table}[H]
+  \centering
+  \caption{Measured processing time per sample on the board.}
+  \label{tab:timing}
+  \begin{tabular}{lrrr}
+    \toprule
+    Effects enabled & Min [\si{\nano\second}] & Avg [\si{\nano\second}] & Max [\si{\nano\second}] \\
+    \midrule
+    Distortion                   & -- & -- & -- \\
+    Cabinet simulator            & -- & -- & -- \\
+    Delay                        & -- & -- & -- \\
+    Distortion + cabinet + delay & -- & -- & -- \\
+    \bottomrule
+  \end{tabular}
+\end{table}
