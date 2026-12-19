@@ -1,17 +1,117 @@
 \section{System Model and Architecture}
 \label{sec:system-model}
 
+In this section we describe the guitar pedal as a model, first its structure and then its behavior. At this point the model only says what the parts of the system do, not whether they are built in hardware or software. After that we compare three ways to split the system between the two, and choose one of them.
+
 \subsection{Structure}
-\todo[inline]{Block definition and internal block diagrams, following the methodology in \cref{sec:methodology}.}
+\label{sec:structure}
+
+\Cref{fig:bdd} shows the parts of the system. The guitar pedal consists of four main blocks:
+\begin{itemize}
+  \item \textbf{Audio codec:} converts the sound from the guitar to digital samples, and converts the processed samples back to sound for the headset.
+  \item \textbf{Effect chain:} processes the samples. It contains the three effects from \cref{sec:Product-specification}: distortion, cabinet simulator and delay.
+  \item \textbf{User interface:} the switches and buttons the user controls the pedal with, and the LEDs that show what is turned on.
+  \item \textbf{Settings:} stores which effects are turned on and how the distortion is set.
+\end{itemize}
+
+\begin{figure}[H]
+  \centering
+  \figplaceholder{Block definition diagram: the guitar pedal and its parts}
+  \caption{Block definition diagram of the guitar pedal.}
+  \label{fig:bdd}
+\end{figure}
+
+\Cref{fig:ibd} shows how the blocks are connected. There are two separate flows through the system. The first is the \textbf{audio flow}, where samples go from the guitar through the codec and the effect chain, and back through the codec to the headset. The second is the \textbf{control flow}, where the user changes the settings with the switches and buttons, and the effect chain reads them.
+
+\begin{figure}[H]
+  \centering
+  \figplaceholder{Internal block diagram: audio flow and control flow}
+  \caption{Internal block diagram of the guitar pedal.}
+  \label{fig:ibd}
+\end{figure}
+
+The order of the effects changes the sound. We place the distortion first and the cabinet simulator after it, because this is the order in a real setup, where the distorted signal is played through the speaker. The delay is last, so the echoes are copies of the finished sound. If the delay came before the distortion, the echoes and the new notes would be distorted together and the sound would be less clear.
 
 \subsection{Behavior}
-\todo[inline]{Sequence, activity or state machine diagrams.}
+\label{sec:behavior}
+
+The two flows have very different timing. The audio flow runs once per sample, which is every \SI{41}{\micro\second}, and has a hard deadline (NF1). The control flow only has to react to the user within \SI{200}{\milli\second} (NF4), which is almost 5000 times slower. We therefore model them as two separate activities that only share the settings.
+
+\Cref{fig:activity} shows what happens to one sample. The system waits for a new sample from the codec and reads it. The sample then goes through each effect that is turned on, and effects that are turned off are skipped. Finally, the result is sent to the codec. All of this must be done before the next sample arrives.
+
+\begin{figure}[H]
+  \centering
+  \figplaceholder{Activity diagram: one sample through the effect chain}
+  \caption{Activity diagram for the processing of one sample.}
+  \label{fig:activity}
+\end{figure}
+
+The user can put the pedal in three modes, shown in \cref{fig:modes}. In \textbf{bypass} the sound is sent through unchanged. In \textbf{mute} no sound is sent to the headset. In \textbf{effects} the sound goes through the effect chain, and each effect can be turned on and off on its own. Mute has the highest priority, so the pedal is always silent when mute is on, also if bypass is on at the same time.
+
+\begin{figure}[H]
+  \centering
+  \figplaceholder{State machine diagram: effects, bypass and mute}
+  \caption{State machine diagram for the modes of the pedal.}
+  \label{fig:modes}
+\end{figure}
 
 \subsection{Alternative HW/SW architectures}
-\todo[inline]{Suggest at least two ways to split the system between hardware and software, and compare them.}
+\label{sec:alternatives}
+
+The Zynq chip on the Zybo Z7-10 contains both an ARM processor and programmable logic (FPGA), so each effect can be placed in either of them. To choose, we first look at what each effect needs (\cref{tab:workload}).
+
+\begin{table}[H]
+  \centering
+  \caption{What each effect needs to process one sample.}
+  \label{tab:workload}
+  \renewcommand{\arraystretch}{1.3}
+  \begin{tabular}{l>{\raggedright\arraybackslash}p{5.5cm}>{\raggedright\arraybackslash}p{5cm}}
+    \toprule
+    Effect & Computation per sample & Memory \\
+    \midrule
+    Distortion        & A few multiplications and one division & None \\
+    Cabinet simulator & 1024 multiplications and additions     & 1024 samples and 1024 coefficients \\
+    Delay             & 2 multiplications                      & \num{24414} samples (\SI{1}{\second}) \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+The effects are very different. The cabinet simulator needs by far the most computation, about 25 million multiplications per second, but only a little memory. The delay is the opposite, with almost no computation but a lot of memory. From this we suggest three architectures:
+
+\paragraph{A: Everything in software.}
+The processor runs all three effects, and the FPGA is only used for the connection to the codec. This is the easiest to develop and change, and it needs no extra FPGA resources. The problem is the cabinet simulator. If we assume 5 to 10 clock cycles for each of the 1024 multiplications, it takes about 8 to \SI{15}{\micro\second} per sample on the \SI{667}{\mega\hertz} processor. This fits within the deadline, but it uses a large part of it, and a longer impulse response would quickly use the rest. The time also depends on the compiler settings and the cache, which makes the worst case hard to guarantee.
+\todo[inline]{The 5 to 10 cycles are an estimate. Measure it by running the cabinet simulator as normal C++ code on the board, and use the measured time here.}
+
+\paragraph{B: Distortion and cabinet simulator in hardware, delay in software.}
+The distortion and the cabinet simulator are hardware cores in the FPGA, and the processor runs the delay. The processor reads each sample from the codec, sends it to the cores and reads the result back. In hardware, several multiplications can run at the same time, so the cabinet simulator is fast and always takes the same time. The delay can use the large memory of the processor. The disadvantage is that the processor must move every sample to and from each core, which takes about \SI{2}{\micro\second} per core (\cref{sec:implementation}).
+
+\paragraph{C: Everything in hardware.}
+All three effects are in the FPGA, and the samples go directly from one core to the next without passing through the processor. The processor only reads the buttons and updates the settings. This gives the lowest load on the processor and the most predictable timing. However, the delay buffer would use about 22 of the 120 BRAM blocks in the FPGA for an effect that needs almost no computation. The codec interface from the base project would also have to be changed, because it is made to be read by the processor, so this architecture takes the most work to develop.
+
+\Cref{tab:architectures} compares the three architectures.
+
+\begin{table}[H]
+  \centering
+  \caption{Comparison of the three architectures.}
+  \label{tab:architectures}
+  \renewcommand{\arraystretch}{1.5}
+  \begin{tabular}{>{\raggedright\arraybackslash}p{3.2cm}>{\raggedright\arraybackslash}p{3.5cm}>{\raggedright\arraybackslash}p{3.7cm}>{\raggedright\arraybackslash}p{3.5cm}}
+    \toprule
+    & A: Software & B: Mixed & C: Hardware \\
+    \midrule
+    Load on the processor & High & Low & Almost none \\
+    Predictable timing & Poor & Good & Best \\
+    BRAM for the effects & 0 of 120 & 24 of 120 & About 46 of 120 \\
+    Easy to change & Best & Good for the delay, slower for the cores & Slow, every change needs a new FPGA build \\
+    Development work & Least & Medium & Most \\
+    \bottomrule
+  \end{tabular}
+\end{table}
 
 \subsection{Selected architecture}
-\todo[inline]{Which architecture did you choose, and why? \Cref{fig:signal-chain} shows the mapping of the effects.}
+\label{sec:selected-architecture}
+
+We choose architecture B, because it places each effect where it fits best. \Cref{fig:signal-chain} shows the result.
 
 \begin{figure}[H]
   \centering
@@ -34,3 +134,15 @@
   \caption{Mapping of the effects. Blue blocks are hardware components, orange blocks run in software.}
   \label{fig:signal-chain}
 \end{figure}
+
+\begin{itemize}
+  \item \textbf{Cabinet simulator in hardware:} it needs the most computation, and the FPGA can do several of the multiplications at the same time. This is the main reason for using hardware at all.
+  \item \textbf{Delay in software:} it needs a lot of memory but very little computation, so a hardware core would use many BRAM blocks and save almost no time.
+  \item \textbf{Distortion in hardware:} this is the least clear choice, because the effect is light enough to run in software as well. We place it in hardware because it needs no memory and has a simple interface, which makes it a good first core for building and testing the connection between the processor and the FPGA before the larger cabinet simulator.
+  \item \textbf{User interface and settings in software:} they run slowly compared to the audio, and they are easy to change in software.
+\end{itemize}
+\todo[inline]{Check that the reason for placing the distortion in hardware matches what we actually thought.}
+
+The two cores need at most 183 clock cycles per sample according to the HLS tool (\cref{sec:hls}), out of the 2048 cycles between two samples. Together with the communication this is about \SI{8}{\micro\second}, which leaves more than \SI{30}{\micro\second} for the delay, the control flow and the operating system. We therefore expect architecture B to meet the deadline in NF1 with all effects turned on (NF7). This is tested on the board in \cref{sec:implementation}.
+
+Architecture C would be the natural next step if the pedal needed more effects than the processor has time to pass samples between.
