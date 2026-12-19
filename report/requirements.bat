@@ -2,7 +2,7 @@
 rem Installs what you need to build the report on Windows:
 rem   1. TeX Live, if it is missing
 rem   2. the LaTeX packages the report uses
-rem   3. the LaTeX Workshop extension, if VS Code is installed
+rem   3. the VS Code extensions LaTeX Workshop and UMLet (diagrams, .uxf files), if VS Code is installed
 rem Double-click to run it. It is safe to run again.
 rem
 rem Added a \usepackage to preamble.tex? Add its TeX Live package here too.
@@ -50,13 +50,14 @@ if defined MIKTEX (
     where perl >nul 2>nul || echo       latexmk also needs Perl: winget install StrawberryPerl.StrawberryPerl
 )
 
-rem --- 3. VS Code extension ----------------------------------------------------
+rem --- 3. VS Code extensions ---------------------------------------------------
 where code >nul 2>nul
 if errorlevel 1 (
-    echo [3/3] VS Code was not found, skipping the LaTeX Workshop extension.
+    echo [3/3] VS Code was not found, skipping the LaTeX Workshop and UMLet extensions.
 ) else (
-    echo [3/3] Installing the LaTeX Workshop extension for VS Code...
-    call code --install-extension James-Yu.latex-workshop
+    echo [3/3] Installing the LaTeX Workshop and UMLet extensions for VS Code...
+    call code --install-extension James-Yu.latex-workshop --install-extension TheUMLetTeam.umlet
+    if errorlevel 1 set "FAILED=The VS Code extensions were not installed. Install LaTeX Workshop and UMLet from the Extensions view in VS Code."
 )
 
 echo.
