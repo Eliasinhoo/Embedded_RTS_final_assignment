@@ -1,0 +1,65 @@
+% --- Text and layout ---------------------------------------------------------
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[english]{babel}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage[margin=2.5cm,headheight=14pt]{geometry}
+\usepackage{parskip}
+\usepackage{fancyhdr}
+
+% --- Maths and units: \SI{48}{\kilo\hertz}, \num{1234} -----------------------
+\usepackage{amsmath}
+\usepackage{siunitx}
+
+% --- Figures and tables ------------------------------------------------------
+\usepackage{graphicx}
+\graphicspath{{figures/}}
+\usepackage{subcaption}
+\usepackage{booktabs}
+\usepackage{float}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,fit}
+
+% --- Code listings -----------------------------------------------------------
+\usepackage{xcolor}
+\usepackage{listings}
+\lstdefinestyle{report}{
+  basicstyle=\ttfamily\footnotesize,
+  keywordstyle=\color{blue!60!black}\bfseries,
+  commentstyle=\color{green!40!black},
+  stringstyle=\color{red!60!black},
+  numbers=left,
+  numberstyle=\tiny\color{gray},
+  frame=single,
+  rulecolor=\color{gray!50},
+  breaklines=true,
+  tabsize=4,
+  showstringspaces=false,
+  captionpos=b
+}
+\lstset{style=report,language=C++}
+
+% --- Writing prompts ---------------------------------------------------------
+% \todo[inline]{...} marks what is still missing.
+% Hide all of them with: \usepackage[disable]{todonotes}
+\setlength{\marginparwidth}{2cm}
+\usepackage[colorinlistoftodos]{todonotes}
+
+% --- References (biber) ------------------------------------------------------
+\usepackage{csquotes}
+\usepackage[backend=biber,style=ieee]{biblatex}
+\addbibresource{references.bib}
+
+% --- Links: hyperref and cleveref must be loaded last, in this order ---------
+\usepackage[hidelinks]{hyperref}
+\usepackage[capitalise,noabbrev]{cleveref}
+\crefname{lstlisting}{Listing}{Listings}
+\Crefname{lstlisting}{Listing}{Listings}
+
+% --- Header and footer -------------------------------------------------------
+\pagestyle{fancy}
+\fancyhf{}
+\lhead{\coursename}
+\rhead{\nouppercase{\leftmark}}
+\cfoot{\thepage}

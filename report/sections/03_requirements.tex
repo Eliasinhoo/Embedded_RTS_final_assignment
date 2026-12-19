@@ -1,0 +1,31 @@
+\section{Requirements}
+\label{sec:requirements}
+
+\subsection{Functional requirements}
+\todo[inline]{Use cases or a numbered list. The results section should test each requirement by its ID.}
+
+\begin{table}[H]
+  \centering
+  \caption{Functional requirements.}
+  \label{tab:functional-requirements}
+  \begin{tabular}{llp{9cm}}
+    \toprule
+    ID & Priority & Requirement \\
+    \midrule
+    F1 & Must   & [Requirement] \\
+    F2 & Should & [Requirement] \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{Real-time requirements}
+\todo[inline]{State the sample rate and the deadline it gives. Say whether the deadline is hard, firm or soft, and why.}
+
+All processing of a sample must finish before the next one arrives. At sample rate $f_s$ the deadline is
+\begin{equation}
+  D = T_s = \frac{1}{f_s}.
+  \label{eq:deadline}
+\end{equation}
+
+\subsection{Other non-functional requirements}
+\todo[inline]{Audio latency, FPGA resource usage, sound quality, usability.}

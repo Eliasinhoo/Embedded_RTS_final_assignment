@@ -1,0 +1,38 @@
+\section{Hardware Design}
+\label{sec:hardware}
+
+\todo[inline]{Vivado block design: insert a screenshot with \texttt{\textbackslash includegraphics} from \texttt{figures/}.}
+
+\subsection{Distortion core}
+\label{sec:distortion}
+\todo[inline]{Pre-gain, hard and soft clipping, number formats and the effect of the HLS directives~\cite{ug902}.}
+
+The core soft-clips a sample $x$ at the threshold $T$:
+\begin{equation}
+  y =
+  \begin{cases}
+    \dfrac{3}{2}x - \dfrac{x^3}{2T^2} & |x| < T \\[2ex]
+    T \cdot \operatorname{sgn}(x)     & |x| \geq T
+  \end{cases}
+  \label{eq:soft-clip}
+\end{equation}
+
+\todo[inline]{Example of a listing taken straight from the source, so it never gets out of date. Check the line numbers if the file changes.}
+
+\lstinputlisting[
+  firstline=32,lastline=48,firstnumber=32,
+  caption={Hard and soft clipping in \texttt{distortion.cpp}.},
+  label={lst:distortion}
+]{../code/distortion_hls/distortion.cpp}
+
+\subsection{Cabinet simulator core}
+\label{sec:cabsim}
+\todo[inline]{FIR filter with a cabinet impulse response: number of taps, Q15 coefficients, ping-pong delay line, unrolling and pipelining.}
+
+\begin{equation}
+  y[n] = \sum_{k=0}^{N-1} h[k]\, x[n-k]
+  \label{eq:fir}
+\end{equation}
+
+\subsection{Design space exploration}
+\todo[inline]{Which HLS solutions did you compare, and how did latency and resources trade off?}

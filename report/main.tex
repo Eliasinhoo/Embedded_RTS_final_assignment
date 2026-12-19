@@ -1,0 +1,41 @@
+% Build: run "latexmk" in this folder. The PDF ends up in build/main.pdf
+\documentclass[11pt,a4paper]{article}
+\input{preamble}
+
+% --- Report details: fill these in -------------------------------------------
+\newcommand{\reporttitle}{Guitar Pedal on a Zynq SoC}
+\newcommand{\reportsubtitle}{Final assignment}
+\newcommand{\coursename}{Embedded Real-Time Systems}
+\newcommand{\institution}{[University, department]}
+\newcommand{\authorlist}{%
+  Name 1 & Student ID 1 \\
+  Name 2 & Student ID 2 \\
+}
+\newcommand{\supervisor}{[Supervisor]}
+\newcommand{\handindate}{\today}
+
+\begin{document}
+
+\input{sections/00_titlepage}
+
+\pagenumbering{roman}
+\input{sections/01_abstract}
+\tableofcontents
+\clearpage
+
+\pagenumbering{arabic}
+\input{sections/02_introduction}
+\input{sections/03_requirements}
+\input{sections/04_architecture}
+\input{sections/05_hardware}
+\input{sections/06_software}
+\input{sections/07_results}
+\input{sections/08_discussion}
+\input{sections/09_conclusion}
+
+\printbibliography[heading=bibintoc]
+
+\appendix
+\input{sections/10_appendix}
+
+\end{document}

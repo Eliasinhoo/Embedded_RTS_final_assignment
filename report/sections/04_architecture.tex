@@ -1,0 +1,33 @@
+\section{System Architecture}
+\label{sec:architecture}
+
+\subsection{Overview}
+\todo[inline]{Describe the platform (Zybo Z7-10) and how the parts are connected. The signal chain is shown in \cref{fig:signal-chain}.}
+
+\begin{figure}[H]
+  \centering
+  \begin{tikzpicture}[
+      node distance=8mm,
+      block/.style={draw,rounded corners,minimum height=11mm,minimum width=20mm,align=center,font=\small},
+      hw/.style={block,fill=blue!10},
+      sw/.style={block,fill=orange!15},
+      >=Stealth]
+    \node[block]              (in)    {Codec\\in};
+    \node[hw,right=of in]     (dist)  {Distortion\\(HLS)};
+    \node[hw,right=of dist]   (cab)   {Cabinet sim\\(HLS)};
+    \node[sw,right=of cab]    (delay) {Delay\\(software)};
+    \node[block,right=of delay] (out) {Codec\\out};
+    \draw[->] (in) -- (dist);
+    \draw[->] (dist) -- (cab);
+    \draw[->] (cab) -- (delay);
+    \draw[->] (delay) -- (out);
+  \end{tikzpicture}
+  \caption{Signal chain of the effects. Each effect can be switched on and off. Blue blocks run in the programmable logic, orange blocks on the CPU.}
+  \label{fig:signal-chain}
+\end{figure}
+
+\subsection{Hardware/software partitioning}
+\todo[inline]{Why are distortion and cabinet simulation in hardware and the delay in software? Argue from computation, memory and timing.}
+
+\subsection{Hardware/software interface}
+\todo[inline]{AXI-Lite registers, how a core is started and how the CPU knows it is done.}

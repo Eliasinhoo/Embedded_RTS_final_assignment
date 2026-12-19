@@ -1,0 +1,31 @@
+\section{Software Design}
+\label{sec:software}
+
+\subsection{Structure}
+\todo[inline]{Layers: threads, OS abstraction, hardware abstraction layer (HAL). A class diagram fits well here.}
+
+\subsection{Threads and scheduling}
+\todo[inline]{FreeRTOS~\cite{barry2016freertos} threads, their priorities and periods, and why they were chosen. A sequence diagram can show how a sample is processed.}
+
+\begin{table}[H]
+  \centering
+  \caption{Threads in the system.}
+  \label{tab:threads}
+  \begin{tabular}{llll}
+    \toprule
+    Thread & Priority & Activation & Responsibility \\
+    \midrule
+    \texttt{AudioThread}       & Low    & [Period or event] & [Responsibility] \\
+    \texttt{UserControlThread} & Normal & [Period or event] & [Responsibility] \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{Shared data and synchronization}
+\todo[inline]{How \texttt{UserParameters} is shared between the threads and how it is protected.}
+
+\subsection{Delay effect}
+\todo[inline]{Ring buffer, delay time, feedback and mix.}
+
+\subsection{User interface}
+\todo[inline]{Switches, buttons, LEDs and the serial console.}
