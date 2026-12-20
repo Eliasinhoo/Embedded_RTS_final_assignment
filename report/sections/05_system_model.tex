@@ -16,7 +16,7 @@ In this section we describe the guitar pedal as a model, first its structure and
 
 \begin{figure}[H]
   \centering
-  \figplaceholder{Block definition diagram: the guitar pedal and its parts}
+  \includegraphics[width=0.8\textwidth]{hw_sw_block_diagram.png}
   \caption{Block definition diagram of the guitar pedal.}
   \label{fig:bdd}
 \end{figure}
@@ -25,7 +25,7 @@ In this section we describe the guitar pedal as a model, first its structure and
 
 \begin{figure}[H]
   \centering
-  \figplaceholder{Internal block diagram: audio flow and control flow}
+  \includegraphics[width=\textwidth]{internal_block_diagram.png}
   \caption{Internal block diagram of the guitar pedal.}
   \label{fig:ibd}
 \end{figure}
@@ -41,7 +41,7 @@ The two flows have very different timing. The audio flow runs once per sample, w
 
 \begin{figure}[H]
   \centering
-  \figplaceholder{Activity diagram: one sample through the effect chain}
+  \includegraphics[width=0.62\textwidth]{activity_diagram.png}
   \caption{Activity diagram for the processing of one sample.}
   \label{fig:activity}
 \end{figure}
@@ -50,7 +50,7 @@ The user can put the pedal in three modes, shown in \cref{fig:modes}. In \textbf
 
 \begin{figure}[H]
   \centering
-  \figplaceholder{State machine diagram: effects, bypass and mute}
+  \includegraphics[width=0.95\textwidth]{state_machine_diagram.png}
   \caption{State machine diagram for the modes of the pedal.}
   \label{fig:modes}
 \end{figure}
@@ -80,7 +80,7 @@ The effects are very different. The cabinet simulator needs by far the most comp
 
 \paragraph{A: Everything in software.}
 The processor runs all three effects, and the FPGA is only used for the connection to the codec. This is the easiest to develop and change, and it needs no extra FPGA resources. The problem is the cabinet simulator. If we assume 5 to 10 clock cycles for each of the 1024 multiplications, it takes about 8 to \SI{15}{\micro\second} per sample on the \SI{667}{\mega\hertz} processor. This fits within the deadline, but it uses a large part of it, and a longer impulse response would quickly use the rest. The time also depends on the compiler settings and the cache, which makes the worst case hard to guarantee.
-\todo[inline]{The 5 to 10 cycles are an estimate. Measure it by running the cabinet simulator as normal C++ code on the board, and use the measured time here.}
+
 
 \paragraph{B: Distortion and cabinet simulator in hardware, delay in software.}
 The distortion and the cabinet simulator are hardware cores in the FPGA, and the processor runs the delay. The processor reads each sample from the codec, sends it to the cores and reads the result back. In hardware, several multiplications can run at the same time, so the cabinet simulator is fast and always takes the same time. The delay can use the large memory of the processor. The disadvantage is that the processor must move every sample to and from each core, which takes about \SI{2}{\micro\second} per core (\cref{sec:implementation}).
@@ -141,7 +141,6 @@ We choose architecture B, because it places each effect where it fits best. \Cre
   \item \textbf{Distortion in hardware:} this is the least clear choice, because the effect is light enough to run in software as well. We place it in hardware because it needs no memory and has a simple interface, which makes it a good first core for building and testing the connection between the processor and the FPGA before the larger cabinet simulator.
   \item \textbf{User interface and settings in software:} they run slowly compared to the audio, and they are easy to change in software.
 \end{itemize}
-\todo[inline]{Check that the reason for placing the distortion in hardware matches what we actually thought.}
 
 The two cores need at most 183 clock cycles per sample according to the HLS tool (\cref{sec:hls}), out of the 2048 cycles between two samples. Together with the communication this is about \SI{8}{\micro\second}, which leaves more than \SI{30}{\micro\second} for the delay, the control flow and the operating system. We therefore expect architecture B to meet the deadline in NF1 with all effects turned on (NF7). This is tested on the board in \cref{sec:implementation}.
 

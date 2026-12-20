@@ -1,0 +1,35 @@
+<diagram program="umletino" version="15.1"><zoom_level>10</zoom_level><element><id>UMLFrame</id><coordinates><x>90</x><y>170</y><w>810</w><h>470</h></coordinates><panel_attributes>ibd [block] Guitar pedal
+layer=-2</panel_attributes><additional_attributes></additional_attributes></element><element><id>UMLClass</id><coordinates><x>80</x><y>280</y><w>20</w><h>20</h></coordinates><panel_attributes>bg=#FFFFFF
+fg=#000000
+transparency=0</panel_attributes><additional_attributes></additional_attributes></element><element><id>UMLClass</id><coordinates><x>80</x><y>390</y><w>20</w><h>20</h></coordinates><panel_attributes>bg=#FFFFFF
+fg=#000000
+transparency=0</panel_attributes><additional_attributes></additional_attributes></element><element><id>UMLClass</id><coordinates><x>80</x><y>530</y><w>20</w><h>20</h></coordinates><panel_attributes>bg=#FFFFFF
+fg=#000000
+transparency=0</panel_attributes><additional_attributes></additional_attributes></element><element><id>UMLClass</id><coordinates><x>80</x><y>570</y><w>20</w><h>20</h></coordinates><panel_attributes>bg=#FFFFFF
+fg=#000000
+transparency=0</panel_attributes><additional_attributes></additional_attributes></element><element><id>Text</id><coordinates><x>0</x><y>280</y><w>70</w><h>20</h></coordinates><panel_attributes>Guitar
+halign=right</panel_attributes><additional_attributes></additional_attributes></element><element><id>Text</id><coordinates><x>0</x><y>390</y><w>70</w><h>20</h></coordinates><panel_attributes>Headset
+halign=right</panel_attributes><additional_attributes></additional_attributes></element><element><id>Text</id><coordinates><x>0</x><y>550</y><w>70</w><h>20</h></coordinates><panel_attributes>Guitarist
+halign=right</panel_attributes><additional_attributes></additional_attributes></element><element><id>UMLClass</id><coordinates><x>170</x><y>250</y><w>120</w><h>190</h></coordinates><panel_attributes>*:Audio codec*
+valign=center
+halign=center</panel_attributes><additional_attributes></additional_attributes></element><element><id>UMLClass</id><coordinates><x>360</x><y>230</y><w>510</w><h>210</h></coordinates><panel_attributes>*:Effect chain*
+layer=-1</panel_attributes><additional_attributes></additional_attributes></element><element><id>UMLClass</id><coordinates><x>390</x><y>280</y><w>110</w><h>60</h></coordinates><panel_attributes>*:Distortion*
+valign=center
+halign=center</panel_attributes><additional_attributes></additional_attributes></element><element><id>UMLClass</id><coordinates><x>540</x><y>280</y><w>150</w><h>60</h></coordinates><panel_attributes>*:Cabinet simulator*
+valign=center
+halign=center</panel_attributes><additional_attributes></additional_attributes></element><element><id>UMLClass</id><coordinates><x>730</x><y>280</y><w>110</w><h>60</h></coordinates><panel_attributes>*:Delay*
+valign=center
+halign=center</panel_attributes><additional_attributes></additional_attributes></element><element><id>UMLClass</id><coordinates><x>170</x><y>520</y><w>190</w><h>80</h></coordinates><panel_attributes>*:User interface*
+switches, buttons, LEDs
+valign=center
+halign=center</panel_attributes><additional_attributes></additional_attributes></element><element><id>UMLClass</id><coordinates><x>530</x><y>520</y><w>170</w><h>80</h></coordinates><panel_attributes>*:Settings*
+valign=center
+halign=center</panel_attributes><additional_attributes></additional_attributes></element><element><id>Relation</id><coordinates><x>90</x><y>280</y><w>100</w><h>30</h></coordinates><panel_attributes>lt=-&gt;&gt;&gt;
+lw=2</panel_attributes><additional_attributes>10;10;80;10</additional_attributes></element><element><id>Relation</id><coordinates><x>280</x><y>300</y><w>130</w><h>30</h></coordinates><panel_attributes>lt=-&gt;&gt;&gt;
+lw=2</panel_attributes><additional_attributes>10;10;110;10</additional_attributes></element><element><id>Relation</id><coordinates><x>490</x><y>300</y><w>70</w><h>30</h></coordinates><panel_attributes>lt=-&gt;&gt;&gt;
+lw=2</panel_attributes><additional_attributes>10;10;50;10</additional_attributes></element><element><id>Relation</id><coordinates><x>680</x><y>300</y><w>70</w><h>30</h></coordinates><panel_attributes>lt=-&gt;&gt;&gt;
+lw=2</panel_attributes><additional_attributes>10;10;50;10</additional_attributes></element><element><id>Relation</id><coordinates><x>280</x><y>330</y><w>520</w><h>90</h></coordinates><panel_attributes>lt=-&gt;&gt;&gt;
+lw=2</panel_attributes><additional_attributes>500;10;500;70;10;70</additional_attributes></element><element><id>Relation</id><coordinates><x>90</x><y>390</y><w>100</w><h>30</h></coordinates><panel_attributes>lt=-&gt;&gt;&gt;
+lw=2</panel_attributes><additional_attributes>80;10;10;10</additional_attributes></element><element><id>Relation</id><coordinates><x>90</x><y>530</y><w>100</w><h>30</h></coordinates><panel_attributes>lt=.&gt;</panel_attributes><additional_attributes>10;10;80;10</additional_attributes></element><element><id>Relation</id><coordinates><x>90</x><y>570</y><w>100</w><h>30</h></coordinates><panel_attributes>lt=.&gt;</panel_attributes><additional_attributes>80;10;10;10</additional_attributes></element><element><id>Relation</id><coordinates><x>350</x><y>550</y><w>200</w><h>30</h></coordinates><panel_attributes>lt=.&gt;</panel_attributes><additional_attributes>10;10;180;10</additional_attributes></element><element><id>Relation</id><coordinates><x>600</x><y>430</y><w>30</w><h>110</h></coordinates><panel_attributes>lt=.&gt;</panel_attributes><additional_attributes>10;90;10;10</additional_attributes></element><element><id>Text</id><coordinates><x>370</x><y>530</y><w>150</w><h>20</h></coordinates><panel_attributes>new settings
+halign=center</panel_attributes><additional_attributes></additional_attributes></element><element><id>Text</id><coordinates><x>620</x><y>470</y><w>230</w><h>20</h></coordinates><panel_attributes>enabled effects, distortion setup</panel_attributes><additional_attributes></additional_attributes></element><element><id>Relation</id><coordinates><x>160</x><y>650</y><w>80</w><h>30</h></coordinates><panel_attributes>lt=-&gt;&gt;&gt;
+lw=2</panel_attributes><additional_attributes>10;10;60;10</additional_attributes></element><element><id>Text</id><coordinates><x>230</x><y>650</y><w>100</w><h>20</h></coordinates><panel_attributes>Audio flow</panel_attributes><additional_attributes></additional_attributes></element><element><id>Relation</id><coordinates><x>350</x><y>650</y><w>80</w><h>30</h></coordinates><panel_attributes>lt=.&gt;</panel_attributes><additional_attributes>10;10;60;10</additional_attributes></element><element><id>Text</id><coordinates><x>420</x><y>650</y><w>100</w><h>20</h></coordinates><panel_attributes>Control flow</panel_attributes><additional_attributes></additional_attributes></element></diagram>
