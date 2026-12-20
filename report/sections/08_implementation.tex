@@ -1,22 +1,14 @@
 \section{Implementation and Test}
 \label{sec:implementation}
 
-In this task we implement the selected architecture on the ZYBO Z7-10 and test it. The implementation contains both HLS cores from \cref{sec:hls} and the software from \cref{sec:software}.
+We implemented the selected architecture on the ZYBO Z7-10, with both HLS cores from \cref{sec:hls} and the software from \cref{sec:software}.
 
 \subsection{Hardware: Vivado block design}
-The two HLS cores were exported from Vivado HLS as IP (\texttt{distortion\_0} and \texttt{cabsim\_0}) and added to the block design of the base project (\cref{fig:blockdesign}). The block design contains:
-\begin{itemize}
-  \item the Zynq processing system (\texttt{processing\_system7\_0}), which provides the \SI{50}{\mega\hertz} clock \texttt{FCLK\_CLK0} for the whole PL;
-  \item the I2S controller for the SSM2603 codec (\texttt{zybo\_audio\_ctrl\_0}), which generates the codec clocks and so sets $f_s = \SI{50}{\mega\hertz}/2048$;
-  \item our two cores, \texttt{distortion\_0} and \texttt{cabsim\_0};
-  \item the FIR and equalizer cores from the base project (\texttt{fir\_left}, \texttt{fir\_right}, \texttt{eq\_left}, \texttt{eq\_right});
-  \item AXI GPIO blocks for the switches, buttons and LEDs.
-\end{itemize}
-All cores are AXI4-Lite slaves on one AXI interconnect, and the processor reaches them as memory-mapped registers. Vivado assigns each core an address, and the SDK exports it to the software as a device ID in \texttt{xparameters.h}.
+The two HLS cores were exported as IP and added to the block design of the base project. \Cref{fig:blockdesign} shows the parts of the block design that the pedal uses: the Zynq processor, the audio codec controller, our two cores and the GPIO blocks for the switches, buttons and LEDs. All of them are connected to the processor through one AXI interconnect, and the whole design runs on a \SI{50}{\mega\hertz} clock.
 
 \begin{figure}[H]
   \centering
-  \figplaceholder{Vivado block design}
+  \includegraphics[width=\textwidth]{Vivado_Block_Diagram.jpg}
   \caption{Block design with the distortion and cab sim cores.}
   \label{fig:blockdesign}
 \end{figure}
@@ -24,28 +16,25 @@ All cores are AXI4-Lite slaves on one AXI interconnect, and the processor reache
 \todo[inline]{Add the post-implementation utilization and timing of the whole design from Vivado (Report Utilization, Report Timing Summary).}
 
 \subsection{Software: drivers for the cores}
-In the SDK, HLS generated a low-level driver for each core (\texttt{XDistortion\_*} and \texttt{XCabsim\_*}), with one function per register. Our driver classes use them as shown in \cref{lst:cabdriver}. \texttt{processSample()} waits until the core is idle, writes the sample and starts the core. \texttt{getProcessed()} polls until the core is done and reads the result. The drivers use polling rather than interrupts, because the core finishes in a few microseconds, which is less time than an interrupt and a context switch would cost.
+HLS also generates a low-level driver for each core, and our driver classes are built on top of it (\cref{lst:cabdriver}). \texttt{processSample()} writes the sample and starts the core, and \texttt{getProcessed()} waits until the core is done and reads the result. We poll instead of using interrupts, because the core is done in a few microseconds, which is faster than handling an interrupt.
 
-\begin{lstlisting}[caption={Driver for the cab sim core (\texttt{CabsimHLS.cpp}).},label={lst:cabdriver}]
+\begin{lstlisting}[caption={Driver for the cab sim core.},label={lst:cabdriver}]
 void CabsimHLS::processSample(unsigned long sample)
 {
-    // 24-bit codec sample -> 16-bit core input
-    while (XCabsim_IsReady(&mHlsCab) == 0); // Polling ready register
+    while (XCabsim_IsReady(&mHlsCab) == 0);  // wait until idle
     XCabsim_Set_sampleIn(&mHlsCab, sample >> 8);
     XCabsim_Start(&mHlsCab);
 }
 
 unsigned long CabsimHLS::getProcessed(void)
 {
-    while (XCabsim_IsDone(&mHlsCab) == 0); // Polling done register
-    unsigned long u32Data = XCabsim_Get_sampleOut(&mHlsCab) & 0xFFFF;
-    // 16-bit core output -> 24-bit codec sample
-    return u32Data << 8;
+    while (XCabsim_IsDone(&mHlsCab) == 0);   // wait until done
+    return (XCabsim_Get_sampleOut(&mHlsCab) & 0xFFFF) << 8;
 }
 \end{lstlisting}
 
 \subsection{Test setup}
-A guitar is connected to the line input and headphones to the output. The effects are switched with the board controls: SW3 turns the distortion on and off, BTN0 toggles hard and soft clipping, BTN1 selects the drive preset, BTN2 turns the cab sim on and off, and BTN3 turns the delay on and off. The timing is measured in \texttt{AudioThread} with \texttt{XTime\_GetTime()}, which reads the global timer of the Cortex-A9. The measurement starts right before the first effect and ends right after the last one, so it includes the AXI4-Lite transfers to the cores but not the reading and writing of the codec registers. For each configuration the thread collects the minimum, average and maximum over \num{122070} samples (\SI{5}{\second}) and prints them on the UART.
+A guitar is connected to the line input and headphones to the output. The effects are turned on and off with the switches and buttons on the board. The audio thread measures how long the effects take for each sample, and prints the minimum, average and maximum over \SI{5}{\second} on the serial console.
 
 \todo[inline]{Describe the listening test: do the effects sound as intended, and are there clicks or dropouts?}
 
@@ -73,15 +62,13 @@ A guitar is connected to the line input and headphones to the output. The effect
 
 The results show that:
 \begin{itemize}
-  \item \textbf{The times add up along the chain.} \SI{2.11}{\micro\second} + \SI{4.51}{\micro\second} = \SI{6.62}{\micro\second}, against the \SI{6.60}{\micro\second} measured for both effects together.
-  \item \textbf{The bus costs more than the computation.} The cab sim core needs \SI{2.64}{\micro\second} (\cref{tab:resources}), but a call takes \SI{4.51}{\micro\second}. The distortion core needs \SI{0.04}{\micro\second} in hard mode, but a call takes \SI{2.11}{\micro\second}. Each core call therefore costs about \SI{2}{\micro\second} of AXI4-Lite writes, reads and polling. This confirms the choice to keep the delay in software.
-  \item \textbf{The cab sim is deterministic.} Its average is within \SI{0.03}{\micro\second} of its minimum, as expected from the constant 132 cycles. The soft clip average varies with the input, because the division only runs when $|x| < T$.
-  \item \textbf{The maximum comes from the operating system.} In every configuration the maximum is about \SI{14}{\micro\second} above the average. This is the time the audio thread is preempted by the FreeRTOS tick interrupt or the control thread (\cref{sec:software}), not time spent in the cores.
-  \item \textbf{Every configuration meets the deadline.} Even the worst measured case uses 52\,\% of the \SI{40.96}{\micro\second} budget.
+  \item \textbf{Every configuration meets the deadline.} The worst case uses 52\,\% of the budget.
+  \item \textbf{The bus costs more than the computation.} The cab sim core needs \SI{2.64}{\micro\second}, but a call takes \SI{4.51}{\micro\second}. Each call costs about \SI{2}{\micro\second} of bus communication, which supports keeping the delay in software.
+  \item \textbf{The maximum comes from the operating system.} The maximum is about \SI{14}{\micro\second} above the average in every row. This is the time the audio thread is interrupted by FreeRTOS or the control thread, not time spent in the cores.
 \end{itemize}
 
 \paragraph{Known limitation.}
-A \texttt{printf} over the UART takes several milliseconds. The timing printout in the audio thread therefore causes one short dropout every \SI{5}{\second}, and the status message printed by the control thread on a button press can cause one as well, because the control thread has the higher priority. In a final product these prints would be removed or moved to a low-priority logging thread.
+Printing to the serial console takes several milliseconds, so the timing printout causes a short dropout every \SI{5}{\second}. In a final product the printouts would be removed.
 
 \paragraph{Assessment against the requirements.}
 \todo[inline]{Compare each requirement in \cref{tab:requirements} with the results: sample rate, deadline per sample, input-to-output latency and resources.}
