@@ -29,7 +29,23 @@ The distortion multiplies the input by a gain and then clips it at a threshold $
   \text{Hard:}\quad y &= \min(\max(x, -T), T) \\
   \text{Soft:}\quad y &= \tfrac{3}{2}x - \frac{x^3}{2T^2} \quad \text{for } |x| < T,\ \text{otherwise } y = \pm T
 \end{align}
-Soft clipping rounds the corners and sounds like an overdrive, while hard clipping sounds like a fuzz (\cref{fig:distclip}). BTN1 on the board steps through four drive presets, from light to fuzz.
+Soft clipping rounds the corners and sounds like an overdrive, while hard clipping sounds like a fuzz (\cref{fig:distclip}). BTN0 on the board switches between hard and soft clipping, and BTN1 steps through the four drive presets in \cref{tab:distpresets}. A higher gain and a lower threshold give more distortion.
+
+\begin{table}[H]
+  \centering
+  \caption{Drive presets of the distortion. Each preset can be used with hard or soft clipping.}
+  \label{tab:distpresets}
+  \begin{tabular}{lcc}
+    \toprule
+    Preset & Gain & Threshold $T$ \\
+    \midrule
+    Light  & $\times 1$  & 15\,000 \\
+    Medium & $\times 4$  & 8000 \\
+    Heavy  & $\times 16$ & 6000 \\
+    Fuzz   & $\times 64$ & 4000 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
 
 \subsection{Cabinet simulator}
 The cab sim filters the signal with a 1024-tap impulse response $h$ recorded from a real guitar cabinet:
@@ -37,7 +53,7 @@ The cab sim filters the signal with a 1024-tap impulse response $h$ recorded fro
   y[n] = \sum_{k=0}^{1023} h[k]\, x[n-k]
 \end{equation}
 
-To make this fast, the loop is unrolled by 8 and pipelined, so the core handles 8 taps per clock cycle. The history of input samples is kept in two buffers that swap roles every sample, so reading and writing never collide. \Cref{tab:cabopt} shows that this halved the latency.
+To make this fast, the loop is unrolled by 8 and pipelined, so the core handles 8 taps per clock cycle. The history of input samples is kept in a ping-pong buffer: two buffers that swap roles every sample, so reading and writing never collide. \Cref{tab:cabopt} shows that this halved the latency.
 
 \begin{table}[H]
   \centering
@@ -47,8 +63,8 @@ To make this fast, the loop is unrolled by 8 and pipelined, so the core handles 
     \toprule
     Version & Latency & DSP & BRAM\_18K \\
     \midrule
-    One buffer            & 260 cycles (\SI{5.2}{\micro\second})  & 8  & 16 \\
-    Two buffers (final)   & 132 cycles (\SI{2.64}{\micro\second}) & 16 & 24 \\
+    Single buffer         & 260 cycles (\SI{5.2}{\micro\second})  & 8  & 16 \\
+    Ping-pong buffer (final) & 132 cycles (\SI{2.64}{\micro\second}) & 16 & 24 \\
     \bottomrule
   \end{tabular}
 \end{table}
@@ -59,7 +75,7 @@ To make this fast, the loop is unrolled by 8 and pipelined, so the core handles 
 Each testbench compares the core with a reference model:
 \begin{itemize}
   \item \textbf{Distortion:} a sine wave is sent through six settings, and the output must match a floating-point model and never go above the threshold. Extreme inputs, such as full scale and a threshold of 0, are also tested.
-  \item \textbf{Cab sim:} the output must match a plain convolution exactly. The tests use an impulse, a sine sweep, a full-scale input and a clipped sine.
+  \item \textbf{Cab sim:} the output must match a plain convolution exactly. The tests use an impulse, a sine sweep, a worst-case input that must saturate instead of overflowing, and a hard-clipped sine like the output of the distortion. The gains measured with the sine sweep match the response of the filter (\cref{fig:cabresponse}).
 \end{itemize}
 
 Both cores pass C simulation and C/RTL co-simulation (\cref{tab:cosim}).
@@ -86,8 +102,15 @@ Both cores pass C simulation and C/RTL co-simulation (\cref{tab:cosim}).
   \label{fig:distclip}
 \end{figure}
 
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{cabsim_response.png}
+  \caption{Frequency response of the cab sim. The line is the response of the 1024 taps, and the dots are the gains measured with the sine sweep in C simulation.}
+  \label{fig:cabresponse}
+\end{figure}
+
 \subsection{Performance evaluation}
-\Cref{tab:resources} shows the synthesis results. Both cores meet the \SI{50}{\mega\hertz} clock (\cref{fig:hlsreports}).
+\Cref{tab:resources} shows the synthesis results. The PL runs at \SI{50}{\mega\hertz}, so one clock cycle lasts \SI{20}{\nano\second}, and the logic in each step of a core must be done within that time. HLS estimates the slowest step at \SI{15.90}{\nano\second} for the distortion and \SI{16.99}{\nano\second} for the cab sim (\cref{fig:hlsreports}). Both are below \SI{17.5}{\nano\second}, which is the \SI{20}{\nano\second} minus the \SI{2.5}{\nano\second} safety margin that HLS keeps for clock uncertainty. Both cores therefore meet the \SI{50}{\mega\hertz} clock.
 
 \begin{table}[H]
   \centering

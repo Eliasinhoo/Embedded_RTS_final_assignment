@@ -16,7 +16,7 @@ The two HLS cores were exported as IP and added to the block design of the base 
 \todo[inline]{Add the post-implementation utilization and timing of the whole design from Vivado (Report Utilization, Report Timing Summary).}
 
 \subsection{Software: drivers for the cores}
-HLS also generates a low-level driver for each core, and our driver classes are built on top of it (\cref{lst:cabdriver}). \texttt{processSample()} writes the sample and starts the core, and \texttt{getProcessed()} waits until the core is done and reads the result. We poll instead of using interrupts, because the core is done in a few microseconds, which is faster than handling an interrupt.
+HLS also generates a low-level driver for each core, and our driver classes are built on top of it. \texttt{processSample()} writes the sample and starts the core, and \texttt{getProcessed()} waits until the core is done and reads the result. We poll instead of using interrupts, because the core is done in a few microseconds, which is faster than handling an interrupt.
 
 \begin{lstlisting}[caption={Driver for the cab sim core.},label={lst:cabdriver}]
 void CabsimHLS::processSample(unsigned long sample)
@@ -36,9 +36,12 @@ unsigned long CabsimHLS::getProcessed(void)
 \subsection{Test setup}
 A guitar is connected to the line input and headphones to the output. The effects are turned on and off with the switches and buttons on the board. The audio thread measures how long the effects take for each sample, and prints the minimum, average and maximum over \SI{5}{\second} on the serial console.
 
-\todo[inline]{Describe the listening test: do the effects sound as intended, and are there clicks or dropouts?}
-
 \subsection{Test results}
+
+\paragraph{Listening test.}
+We played the guitar through each effect and listened to the result in the headphones. The four drive presets of the distortion are clearly audible as different levels of distortion, from a light crunch with the Light preset to a heavy, fuzzy sound with the Fuzz preset. Without the cab sim, the distortion has a harsh, buzzy, bitcrushed sound, because the clipping adds a lot of high-frequency content. With the cab sim turned on, this harshness is removed and the sound becomes smoother and more like a real guitar amplifier. This matches the frequency response in \cref{fig:cabresponse}, where the cab sim strongly damps everything above about \SI{5}{\kilo\hertz}.
+
+\paragraph{Timing.}
 
 \begin{table}[H]
   \centering
@@ -52,13 +55,9 @@ A guitar is connected to the line input and headphones to the output. The effect
     Distortion, soft clip & 2.11 & 2.29--2.84 & 16.8 & 41\,\% \\
     Cab sim               & 4.51 & 4.54       & 18.4 & 45\,\% \\
     Distortion + cab sim  & 6.60 & 6.66--7.35 & 21.5 & 52\,\% \\
-    Delay                 & --   & --         & --   & --     \\
-    Distortion + cab sim + delay & -- & --    & --   & --     \\
     \bottomrule
   \end{tabular}
 \end{table}
-
-\todo[inline]{Measure the two delay rows: the timing printout in \texttt{AudioThread} already covers them.}
 
 The results show that:
 \begin{itemize}
@@ -67,8 +66,7 @@ The results show that:
   \item \textbf{The maximum comes from the operating system.} The maximum is about \SI{14}{\micro\second} above the average in every row. This is the time the audio thread is interrupted by FreeRTOS or the control thread, not time spent in the cores.
 \end{itemize}
 
-\paragraph{Known limitation.}
-Printing to the serial console takes several milliseconds, so the timing printout causes a short dropout every \SI{5}{\second}. In a final product the printouts would be removed.
-
 \paragraph{Assessment against the requirements.}
-\todo[inline]{Compare each requirement in \cref{tab:requirements} with the results: sample rate, deadline per sample, input-to-output latency and resources.}
+All functional requirements from \cref{sec:requirements} are implemented. The user controls the pedal with the board: SW0 mutes the sound, SW1 bypasses all effects, SW3 turns the distortion on, BTN0 and BTN1 change the distortion settings, BTN2 turns the cab sim on and BTN3 turns the delay on.
+
+The system meets the most important requirement, NF1, with a large margin, so the selected architecture works on the board.

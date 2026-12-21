@@ -23,8 +23,12 @@ The layers come from the base project. We added \texttt{Delay}, \texttt{Distorti
 \end{figure}
 
 \paragraph{Two-Part Architecture Model.}
-The application part holds the guitar-pedal logic, and the platform part (OS and HAL) holds everything that depends on FreeRTOS and the hardware. When an effect moves between hardware and software, only the platform part changes, which let us try the architectures in \cref{sec:system-model} without rewriting the threads.
-\todo[inline]{Check this description of the Two-Part Architecture Model against the course material and add a reference.}
+The software follows the 2-part architecture style~\cite{boudjadar2part}, which splits a system into an event-controlled part and a continuous processing part:
+\begin{itemize}
+  \item \textbf{Event-controlled part:} \texttt{UserControlThread} and \texttt{UserParameters}. They react to the buttons and switches and change the settings of the effects.
+  \item \textbf{Continuous processing part:} \texttt{AudioThread}, which processes a new sample every \SI{40.96}{\micro\second}.
+\end{itemize}
+The two parts only share the settings in \texttt{UserParameters}. The processing part is built with the Pipes \& Filters pattern: each effect is a filter, and the pipes are simple function calls, so each sample flows through distortion, cab sim and delay in turn.
 
 \subsection{Threads}
 \begin{itemize}
@@ -86,6 +90,7 @@ The buffer is a ring buffer that holds \SI{1}{\second} of audio (\SI{48.8}{\kilo
     Wrapper Facade & \texttt{Thread}, \texttt{Mutex} & The application never calls FreeRTOS directly, so the RTOS can be replaced by changing only the OS package. \\
     Proxy & \texttt{DistortionHLS}, \texttt{CabsimHLS} & Every core has the same simple interface and hides its registers, so a new effect only needs a new driver class. \\
     Scoped locking & \texttt{UserParameters} & The mutex is released automatically, so the audio thread never reads a half-finished update. \\
+    Pipes \& Filters & Effect chain in \texttt{AudioThread} & Each effect is a separate step that the sample passes through, so effects can be turned on and off one by one. \\
     Ring buffer & \texttt{Delay} & The delay costs the same per sample, however long it is. \\
     \bottomrule
   \end{tabular}
