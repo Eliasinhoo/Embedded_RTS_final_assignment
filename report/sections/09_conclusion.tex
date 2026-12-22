@@ -1,0 +1,10 @@
+\section{Conclusion}
+\label{sec:conclusion}
+
+We have designed and built a guitar pedal chain on the Zybo Z7 board with three effects: distortion, cabinet simulator and delay. Following the HW/SW codesign method, we modelled the system in SysML, compared three ways to split it between hardware and software, and chose a mixed architecture. The distortion and the cabinet simulator run as HLS cores in the FPGA, and the delay, the user interface and the settings run in software under FreeRTOS.
+
+The pedal works on the board, and all functional requirements are implemented. The most important requirement, NF1, is met with a large margin: the two hardware cores use at most \SI{21.5}{\micro\second}, or 52\,\% of the sample period, and on average much less. The listening test showed that the distortion presets are clearly different and that the cabinet simulator removes the harsh sound of the distortion.
+
+The most important lesson is that moving data to a hardware core has a cost. The cabinet simulator computes 1024 taps in \SI{2.64}{\micro\second}, but each call takes about \SI{2}{\micro\second} more because of the bus. For this reason, the delay, which needs very little computation, is better in software.
+
+A natural next step is architecture C, where the samples go directly from one core to the next without passing through the processor. This would remove the bus cost and leave room for more effects.

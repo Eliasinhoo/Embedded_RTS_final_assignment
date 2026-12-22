@@ -1,12 +1,12 @@
 \section{Software Design}
 \label{sec:software}
 
-The software runs on the ARM Cortex-A9 under FreeRTOS~\cite{barry2016freertos} and uses the abstract OS package for the ZYBO board. It is built on the \texttt{audioEqSolutionZ7} base project.
+The software runs on the ARM Cortex-A9 under FreeRTOS~\cite{barry2016freertos} and uses the abstract OS package for the Zybo board. It is built on the \texttt{audioEqSolutionZ7} base project.
 
 \subsection{Software architecture}
 \label{sec:sw-architecture}
 
-The software is organised in three layers (\cref{fig:classdiagram}):
+The software is organized in three layers (\cref{fig:classdiagram}):
 \begin{itemize}
   \item \textbf{Application:} the threads \texttt{AudioThread} and \texttt{UserControlThread}, the shared settings in \texttt{UserParameters}, and the \texttt{Delay} effect.
   \item \textbf{OS:} C++ classes that wrap FreeRTOS, such as \texttt{Thread} and \texttt{Mutex}.

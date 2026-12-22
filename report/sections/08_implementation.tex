@@ -1,7 +1,7 @@
 \section{Implementation and Test}
 \label{sec:implementation}
 
-We implemented the selected architecture on the ZYBO Z7-10, with both HLS cores from \cref{sec:hls} and the software from \cref{sec:software}.
+We implemented the selected architecture on the Zybo Z7-10, with both HLS cores from \cref{sec:hls} and the software from \cref{sec:software}.
 
 \subsection{Hardware: Vivado block design}
 The two HLS cores were exported as IP and added to the block design of the base project. \Cref{fig:blockdesign} shows the parts of the block design that the pedal uses: the Zynq processor, the audio codec controller, our two cores and the GPIO blocks for the switches, buttons and LEDs. All of them are connected to the processor through one AXI interconnect, and the whole design runs on a \SI{50}{\mega\hertz} clock.
@@ -13,7 +13,6 @@ The two HLS cores were exported as IP and added to the block design of the base 
   \label{fig:blockdesign}
 \end{figure}
 
-\todo[inline]{Add the post-implementation utilization and timing of the whole design from Vivado (Report Utilization, Report Timing Summary).}
 
 \subsection{Software: drivers for the cores}
 HLS also generates a low-level driver for each core, and our driver classes are built on top of it. \texttt{processSample()} writes the sample and starts the core, and \texttt{getProcessed()} waits until the core is done and reads the result. We poll instead of using interrupts, because the core is done in a few microseconds, which is faster than handling an interrupt.
@@ -68,5 +67,28 @@ The results show that:
 
 \paragraph{Assessment against the requirements.}
 All functional requirements from \cref{sec:requirements} are implemented. The user controls the pedal with the board: SW0 mutes the sound, SW1 bypasses all effects, SW3 turns the distortion on, BTN0 and BTN1 change the distortion settings, BTN2 turns the cab sim on and BTN3 turns the delay on.
+
+\Cref{tab:nfr-assessment} compares the result with the non-functional requirements from \cref{tab:requirements}. All of them are met.
+
+\begin{table}[H]
+  \centering
+  \caption{The non-functional requirements and how they are met.}
+  \label{tab:nfr-assessment}
+  \renewcommand{\arraystretch}{1.4}
+  \begin{tabular}{l>{\raggedright\arraybackslash}p{4.5cm}>{\raggedright\arraybackslash}p{7.5cm}l}
+    \toprule
+    ID & Requirement & How it is met & Result \\
+    \midrule
+    NF1 & $<$ \SI{41}{\micro\second} per sample & The distortion and cab sim take at most \SI{21.5}{\micro\second} together (\cref{tab:timing}). & Met \\
+    NF2 & Latency $<$ \SI{10}{\milli\second} & Each sample is processed as soon as it arrives, so the delay through the pedal is a few sample periods, far below \SI{10}{\milli\second}. & Met \\
+    NF3 & No clicks & No clicks were heard in the listening test when effects were turned on and off. & Met \\
+    NF4 & Button within \SI{200}{\milli\second} & The change is heard right after the button is pressed. & Met \\
+    NF5 & Delay up to \SI{1}{\second} & The ring buffer holds 24\,414 samples, which is \SI{1}{\second}. & Met \\
+    NF6 & 1024 taps & The cab sim core uses a 1024-tap impulse response. & Met \\
+    NF7 & All effects at once & The distortion, cab sim and delay were tested running together on the board. & Met \\
+    NF8 & Fits in the FPGA & Both cores fit in the Zybo Z7-10 together with the audio design (\cref{tab:resources}). & Met \\
+    \bottomrule
+  \end{tabular}
+\end{table}
 
 The system meets the most important requirement, NF1, with a large margin, so the selected architecture works on the board.

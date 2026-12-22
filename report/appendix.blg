@@ -1,0 +1,9 @@
+[0] Config.pm:344> INFO - This is Biber 2.24
+[0] Config.pm:347> INFO - Logfile is 'C:/Users/Elias/Desktop/Embedded_RTS_final_assignment/report/appendix.blg'
+[107] biber-MSWIN64:357> INFO - === 
+[151] Biber.pm:434> INFO - Reading 'C:/Users/Elias/Desktop/Embedded_RTS_final_assignment/report/appendix.bcf'
+[295] Biber.pm:1017> INFO - Found 0 citekeys in bib section 0
+[314] bbl.pm:707> INFO - Writing 'C:/Users/Elias/Desktop/Embedded_RTS_final_assignment/report/appendix.bbl' with encoding 'UTF-8'
+[314] bbl.pm:810> INFO - Output to C:/Users/Elias/Desktop/Embedded_RTS_final_assignment/report/appendix.bbl
+[314] Biber.pm:133> WARN - The file 'C:/Users/Elias/Desktop/Embedded_RTS_final_assignment/report/appendix.bcf' does not contain any citations!
+[315] Biber.pm:135> INFO - WARNINGS: 1

@@ -2,7 +2,7 @@
 \label{sec:requirements}
 
 \subsection{Functional requirements}
-The following use case diagram discripes how the user interacts with our product.
+The following use case diagram describes how the user interacts with our product.
 \begin{figure}[H]
     \centering
     \includegraphics[width=0.8\textwidth]{use_case_diagram.png}
@@ -10,22 +10,22 @@ The following use case diagram discripes how the user interacts with our product
     \label{fig:use-cases}
 \end{figure}
 
-Following figure \ref{fig:use-cases} we can setup the following functional requirements:
+Following \cref{fig:use-cases}, we can set up the following functional requirements:
 
 \begin{itemize}
   \item The user \textbf{must} be able to control the use of each pedal
-  \item The user \textbf{must} be able to play guitar and listen to it live while playing though the zybo z7 board.
+  \item The user \textbf{must} be able to play guitar and listen to it live while playing through the Zybo Z7 board.
   \item The user \textbf{should} be able to enable a distortion effect
   \item The user \textbf{should} be able to change distortion settings, to listen to the differences.
   \item The user \textbf{should} be able to enable a delay effect
   \item The user \textbf{should} be able to enable a cabsim effect
   \item The user \textbf{should} be able to bypass all effects
-  \item The user \textbf{should} be able to mute all sound on the zybo z7 board. 
+  \item The user \textbf{should} be able to mute all sound on the Zybo Z7 board. 
 \end{itemize}
 
 \subsection{Non-functional requirements}
 
-The focus of the non-functional requirements are a lot more about making the experience for the user as good as possible. A guitar player notices it quickly if the sound comes too late, if it crackles, or if a button does not react. That is why most of the requirements below are about time.
+The focus of the non-functional requirements is a lot more about making the experience for the user as good as possible. A guitar player notices it quickly if the sound comes too late, if it crackles, or if a button does not react. That is why most of the requirements below are about time.
 
 The audio codec on the Zybo Z7 runs at a sample rate of \SI{24414}{\hertz} (\SI{50}{\mega\hertz}/2048). This means a new sample arrives about every \SI{41}{\micro\second}, and all enabled effects must be done with a sample before the next one arrives. If they are not, samples are lost and the user hears clicks in the sound. This is the hard real-time deadline of the system.
 

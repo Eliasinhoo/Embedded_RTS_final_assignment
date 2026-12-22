@@ -1,14 +1,20 @@
 \begin{titlepage}
   \centering
-  \vspace*{3cm}
+  \vspace*{1cm}
   {\large \institution\par}
   \vspace{0.5cm}
   {\large \coursename\par}
-  \vspace{2cm}
+  \vspace{1.5cm}
   {\Huge\bfseries \reporttitle\par}
   \vspace{0.5cm}
   {\Large \reportsubtitle\par}
-  \vspace{2.5cm}
+  \ifdefined\coverpicture
+    \vspace{1cm}
+    \includegraphics[width=0.75\textwidth]{\coverpicture}\par
+    \vspace{1cm}
+  \else
+    \vspace{2.5cm}
+  \fi
   \begin{tabular}{ll}
     \toprule
     \authorlist

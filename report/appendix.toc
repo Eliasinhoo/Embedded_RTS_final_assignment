@@ -1,0 +1,6 @@
+\babel@toc {english}{}\relax 
+\contentsline {section}{\numberline {A}Distortion core}{2}{appendix.A}%
+\contentsline {section}{\numberline {B}Distortion testbench}{2}{appendix.B}%
+\contentsline {section}{\numberline {C}Cabinet simulator core}{5}{appendix.C}%
+\contentsline {section}{\numberline {D}Cabinet simulator testbench}{6}{appendix.D}%
+\contentsline {section}{\numberline {E}Delay effect}{8}{appendix.E}%

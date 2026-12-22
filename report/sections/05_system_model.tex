@@ -83,7 +83,7 @@ The processor runs all three effects, and the FPGA is only used for the connecti
 
 
 \paragraph{B: Distortion and cabinet simulator in hardware, delay in software.}
-The distortion and the cabinet simulator are hardware cores in the FPGA, and the processor runs the delay. The processor reads each sample from the codec, sends it to the cores and reads the result back. In hardware, several multiplications can run at the same time, so the cabinet simulator is fast and always takes the same time. The delay can use the large memory of the processor. The disadvantage is that the processor must move every sample to and from each core, which takes about \SI{2}{\micro\second} per core (\cref{sec:implementation}).
+The distortion and the cabinet simulator are hardware cores in the FPGA, and the processor runs the delay. The processor reads each sample from the codec, sends it to the cores and reads the result back. In hardware, several multiplications can run at the same time, so the cabinet simulator is fast and always takes the same time. The delay can use the large memory of the processor. The disadvantage is that the processor must move every sample to and from each core, which takes about \SI{2}{\micro\second} per core (\cref{sec:implementation}). The processor waits while the cores run, so this time also counts as load on the processor.
 
 \paragraph{C: Everything in hardware.}
 All three effects are in the FPGA, and the samples go directly from one core to the next without passing through the processor. The processor only reads the buttons and updates the settings. This gives the lowest load on the processor and the most predictable timing. However, the delay buffer would use about 22 of the 120 BRAM blocks in the FPGA for an effect that needs almost no computation. The codec interface from the base project would also have to be changed, because it is made to be read by the processor, so this architecture takes the most work to develop.
@@ -99,7 +99,7 @@ All three effects are in the FPGA, and the samples go directly from one core to 
     \toprule
     & A: Software & B: Mixed & C: Hardware \\
     \midrule
-    Load on the processor & High & Low & Almost none \\
+    Load on the processor & High & Medium & Almost none \\
     Predictable timing & Poor & Good & Best \\
     BRAM for the effects & 0 of 120 & 24 of 120 & About 46 of 120 \\
     Easy to change & Best & Good for the delay, slower for the cores & Slow, every change needs a new FPGA build \\

@@ -69,7 +69,6 @@ To make this fast, the loop is unrolled by 8 and pipelined, so the core handles 
   \end{tabular}
 \end{table}
 
-\todo[inline]{Optional: add rows for unroll $\times$1, $\times$4 and $\times$16 (change \texttt{CAB\_UNROLL} in \texttt{cabsim.h} and re-synthesize).}
 
 \subsection{Simulation and validation}
 Each testbench compares the core with a reference model:
@@ -78,8 +77,7 @@ Each testbench compares the core with a reference model:
   \item \textbf{Cab sim:} the output must match a plain convolution exactly. The tests use an impulse, a sine sweep, a worst-case input that must saturate instead of overflowing, and a hard-clipped sine like the output of the distortion. The gains measured with the sine sweep match the response of the filter (\cref{fig:cabresponse}).
 \end{itemize}
 
-Both cores pass C simulation and C/RTL co-simulation (\cref{tab:cosim}).
-\todo[inline]{Explain the difference between the co-simulation and synthesis latency (check how HLS counts the AXI4-Lite transfers in co-simulation), and add screenshots or the C simulation console output.}
+Both cores pass C simulation and C/RTL co-simulation (\cref{tab:cosim}). The co-simulation latency is higher than the synthesis estimate in \cref{tab:resources}, because it is measured on the generated RTL, including the AXI4-Lite interface around the core. We therefore use the co-simulation numbers as the worst case.
 
 \begin{table}[H]
   \centering
@@ -149,4 +147,4 @@ Both cores pass C simulation and C/RTL co-simulation (\cref{tab:cosim}).
 
 Hard clipping takes 2 cycles, while soft clipping needs a division and takes up to 51. The cab sim always takes 132 cycles, whatever the input.
 
-Together the two cores take at most 183 cycles (\SI{3.7}{\micro\second}), which is less than 10\,\% of the sample period. They also use less than a third of any resource on the chip. The HLS model therefore shows that the selected architecture can meet the requirements in \cref{tab:requirements}.
+Together the two cores take at most 183 cycles (\SI{3.7}{\micro\second}) according to synthesis, and at most 305 cycles (\SI{6.1}{\micro\second}) in co-simulation. Even the co-simulation worst case is less than 15\,\% of the sample period. They also use less than a third of any resource on the chip. The HLS model therefore shows that the selected architecture can meet the requirements in \cref{tab:requirements}.
